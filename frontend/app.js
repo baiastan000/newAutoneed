@@ -5,6 +5,8 @@ const translations = {
     "ПРЕМИАЛЬНОЕ КАЧЕСТВО":"ПРЕМиум САПАТ","Автозапчасти":"Авто бөлүктөрү","премиум-класса.":"премиум-класс.",
     "Надёжность. Стиль. Долговечность.":"Ишенимдүүлүк. Стиль. Узак мөөнөт.","Перейти в каталог":"Каталогго өтүү","Топ товары":"Эң популярдуу товарлар","Смотреть все":"Баарын көрүү",
     "Премиум качество":"Премиум сапат","Премиум<br>качество":"Премиум<br>сапат","Долгий срок службы":"Узак мөөнөттүү","Лучшая поддержка":"Мыкты колдоо","Гарантия на товары":"Товарларга гарантия","Быстрая доставка":"Тез жеткирүү",
+    "Нужная деталь —":"Керектүү тетик —","для каждого километра.":"ар бир чакырым үчүн.","Ищите запчасти по названию или артикулу, сравнивайте варианты и обращайтесь к нам, если нужна помощь с выбором.":"Тетиктерди аталышы же артикулу боюнча издеп, варианттарды салыштырыңыз. Тандоого жардам керек болсо, бизге кайрылыңыз.","Открыть каталог":"Каталогду ачуу",
+    "Нужная деталь —":"Керектүү тетик —","для каждого километра.":"ар бир чакырым үчүн.","Ищите запчасти по названию или артикулу, сравнивайте варианты и обращайтесь к нам, если нужна помощь с выбором.":"Тетиктерди аталышы же артикулу боюнча издеп, варианттарды салыштырыңыз. Тандоого жардам керек болсо, бизге кайрылыңыз.","Открыть каталог":"Каталогду ачуу",
     "Нужна помощь с выбором?":"Тандоо боюнча жардам керекпи?","Связаться с нами":"Биз менен байланышуу","Автозапчасти для уверенных поездок.":"Ишенимдүү жол үчүн авто бөлүктөр.",
     "Выберите свою":"Өзүңүздүн бөлүгүн","деталь.":"таңдаңыз.","Проверенные запчасти для уверенных поездок.":"Ишенимдүү жол үчүн текшерилген бөлүктөр.",
     "Поиск по названию или артикулу...":"Аты же артикул боюнча издөө...",
@@ -55,18 +57,202 @@ const adminTranslations = {
   }
 };
 
+// Complete the translations for page copy and UI strings that were previously
+// left in the source language when switching locales.
+Object.assign(translations.ru, {
+  "Auto Need — премиальные автозапчасти": "Auto Need — премиальные автозапчасти",
+  "Каталог — Auto Need": "Каталог — Auto Need",
+  "О нас — Auto Need": "О нас — Auto Need",
+  "Контакты — Auto Need": "Контакты — Auto Need",
+  "AUTO NEED · ВАШ АВТОМОБИЛЬ": "AUTO NEED · ВАШ АВТОМОБИЛЬ",
+  "AUTO NEED / CATALOG": "AUTO NEED / КАТАЛОГ",
+  "ABOUT AUTO NEED": "О КОМПАНИИ AUTO NEED",
+  "Need help choosing?": "Нужна помощь с выбором?",
+  "✓ Только проверенные детали": "✓ Только проверенные детали"
+});
+Object.assign(translations.ky, {
+  "Auto Need — премиальные автозапчасти": "Auto Need — премиум унаа тетиктери",
+  "Каталог — Auto Need": "Auto Need — каталог",
+  "О нас — Auto Need": "Auto Need жөнүндө",
+  "Контакты — Auto Need": "Auto Need байланыш маалыматы",
+  "Премиум": "Премиум", "качество": "сапат", "Долгий": "Узак",
+  "срок службы": "кызмат мөөнөтү", "Лучшая": "Мыкты", "поддержка": "колдоо",
+  "Гарантия": "Кепилдик", "на товары": "товарларга", "Быстрая": "Тез", "доставка": "жеткирүү",
+  "AUTO NEED · ВАШ АВТОМОБИЛЬ": "AUTO NEED · УНААҢЫЗ",
+  "Смотреть все →": "Баарын көрүү →", "AUTO NEED / CATALOG": "AUTO NEED / КАТАЛОГ",
+  "✓ Только проверенные детали": "✓ Текшерилген тетиктер гана", "ABOUT AUTO NEED": "AUTO NEED ЖӨНҮНДӨ",
+  "Нужная деталь —": "Керектүү тетик —", "для каждого километра.": "ар бир чакырым үчүн.",
+  "Ищите запчасти по названию или артикулу, сравнивайте варианты и обращайтесь к нам, если нужна помощь с выбором.": "Тетиктерди аталышы же артикулу боюнча издеп, варианттарды салыштырыңыз. Тандоого жардам керек болсо, бизге кайрылыңыз.",
+  "Открыть каталог": "Каталогду ачуу",
+  "Детали, которым": "Ишеним артса боло турган", "можно доверять.": "тетиктер.",
+  "Мы помогаем водителям Кыргызстана поддерживать автомобили в идеальном состоянии.": "Кыргызстандагы айдоочуларга унааларын мыкты абалда кармоого жардам беребиз.",
+  "Качество — это": "Сапат — бул", "уверенность.": "ишеним.",
+  "Auto Need создан для тех, кто относится к своему автомобилю внимательно. Мы отбираем оригинальные и проверенные детали, чтобы вы получали не просто запчасть, а спокойствие за каждую поездку.": "Auto Need унаасына кам көргөн айдоочулар үчүн түзүлгөн. Ар бир сапарыңыз ишенимдүү болушу үчүн оригиналдуу жана текшерилген тетиктерди тандайбыз.",
+  "Наши эксперты помогут подобрать совместимую деталь, а удобная доставка и понятные условия сделают покупку простой.": "Адистерибиз шайкеш тетикти тандоого жардам берет. Ыңгайлуу жеткирүү жана түшүнүктүү шарттар сатып алууну жеңилдетет.",
+  "8 лет": "8 жыл", "Работаем только с брендами, которым доверяют профессионалы.": "Адистер ишенген бренддер менен гана иштейбиз.",
+  "Прозрачные цены, реальные сроки и помощь на каждом шаге.": "Ачык баалар, так мөөнөттөр жана ар бир кадамда жардам.",
+  "Подбираем детали так, чтобы автомобиль служил дольше.": "Унаа узагыраак кызмат кылышы үчүн тетиктерди туура тандайбыз.",
+  "Свяжитесь": "Биз менен", "с нами.": "байланышыңыз.", "Поможем найти": "Керектүү тетикти",
+  "правильную деталь.": "табууга жардам беребиз.", "+996 700 555 123": "+996 700 555 123",
+  "hello@autoneed.kg": "hello@autoneed.kg", "Бишкек, ул. Киевская 115": "Бишкек, Киев көчөсү, 115",
+  "Пн–Сб · 09:00–19:00": "Дүйшөмбү–Ишемби · 09:00–19:00", "Бишкек · Кыргызстан": "Бишкек · Кыргызстан",
+  "Нужна помощь с выбором?": "Тандоого жардам керекпи?", "Связаться с нами": "Биз менен байланышуу",
+  "Совместимость": "Шайкештиги", "Забронировать": "Брондоо", "Оценка": "Баалоо",
+  "Пока нет броней": "Азырынча брондор жок", "Панель управления": "Башкаруу панели",
+  "Демо-режим: данные сохраняются только в этом браузере.": "Демо режим: маалыматтар ушул браузерде гана сакталат.",
+  "Товаров в каталоге": "Каталогдогу товарлар", "Активные брони": "Активдүү брондор",
+  "Товаров в корзинах": "Себеттердеги товарлар", "Отзывы покупателей": "Кардарлардын пикирлери",
+  "Активность бронирований": "Брондоо аракеттери", "Последние 7 дней": "Акыркы 7 күн",
+  "Товары по категориям": "Категориялар боюнча товарлар", "Последние брони": "Акыркы брондор"
+});
+Object.assign(translations.en, {
+  "Auto Need — премиальные автозапчасти": "Auto Need — Premium Auto Parts",
+  "Каталог — Auto Need": "Catalog — Auto Need",
+  "О нас — Auto Need": "About Us — Auto Need",
+  "Контакты — Auto Need": "Contacts — Auto Need",
+  "Премиум": "Premium", "качество": "quality", "Долгий": "Long",
+  "срок службы": "service life", "Лучшая": "Best", "поддержка": "support",
+  "Гарантия": "Warranty", "на товары": "on all products", "Быстрая": "Fast", "доставка": "delivery",
+  "AUTO NEED · ВАШ АВТОМОБИЛЬ": "AUTO NEED · YOUR CAR", "Смотреть все →": "View all →",
+  "AUTO NEED / CATALOG": "AUTO NEED / CATALOG", "✓ Только проверенные детали": "✓ Verified parts only",
+  "Нужная деталь —": "The right part —", "для каждого километра.": "for every kilometer.",
+  "Ищите запчасти по названию или артикулу, сравнивайте варианты и обращайтесь к нам, если нужна помощь с выбором.": "Search parts by name or SKU, compare your options, and contact us if you need help choosing.",
+  "Открыть каталог": "Open catalog",
+  "ABOUT AUTO NEED": "ABOUT AUTO NEED", "Детали, которым": "Parts you can", "можно доверять.": "trust.",
+  "Мы помогаем водителям Кыргызстана поддерживать автомобили в идеальном состоянии.": "We help drivers in Kyrgyzstan keep their vehicles in excellent condition.",
+  "Качество — это": "Quality means", "уверенность.": "confidence.",
+  "Auto Need создан для тех, кто относится к своему автомобилю внимательно. Мы отбираем оригинальные и проверенные детали, чтобы вы получали не просто запчасть, а спокойствие за каждую поездку.": "Auto Need is for drivers who care about their vehicles. We select genuine, verified parts so every trip feels dependable.",
+  "Наши эксперты помогут подобрать совместимую деталь, а удобная доставка и понятные условия сделают покупку простой.": "Our experts help you find compatible parts, while convenient delivery and clear terms make buying easy.",
+  "8 лет": "8 years", "Работаем только с брендами, которым доверяют профессионалы.": "We work only with brands trusted by professionals.",
+  "Прозрачные цены, реальные сроки и помощь на каждом шаге.": "Clear prices, realistic timelines, and help at every step.",
+  "Подбираем детали так, чтобы автомобиль служил дольше.": "We choose parts that help your vehicle last longer.",
+  "Свяжитесь": "Get in touch", "с нами.": "with us.", "Поможем найти": "We can help you find",
+  "правильную деталь.": "the right part.", "Бишкек, ул. Киевская 115": "115 Kiev Street, Bishkek",
+  "Пн–Сб · 09:00–19:00": "Mon–Sat · 09:00–19:00", "Бишкек · Кыргызстан": "Bishkek · Kyrgyzstan",
+  "Нужна помощь с выбором?": "Need help choosing?", "Связаться с нами": "Contact us",
+  "Совместимость": "Compatibility", "Забронировать": "Reserve", "Оценка": "Rating",
+  "Пока нет броней": "No reservations yet", "Панель управления": "Dashboard",
+  "Демо-режим: данные сохраняются только в этом браузере.": "Demo mode: data is saved only in this browser.",
+  "Товаров в каталоге": "Catalog products", "Активные брони": "Active reservations",
+  "Товаров в корзинах": "Items in carts", "Отзывы покупателей": "Customer reviews",
+  "Активность бронирований": "Reservation activity", "Последние 7 дней": "Last 7 days",
+  "Товары по категориям": "Products by category", "Последние брони": "Recent reservations"
+});
+Object.assign(translations.ru, {
+  "Показать ещё": "Показать ещё", "Добавлено в корзину": "Добавлено в корзину",
+  "Товар забронирован на 24 часа": "Товар забронирован на 24 часа", "Вы вошли в аккаунт": "Вы вошли в аккаунт",
+  "Ваша корзина": "Ваша корзина", "Удалить": "Удалить", "Корзина пока пуста": "Корзина пока пуста",
+  "Бронирование детали": "Бронирование детали", "Закрепим деталь за вами на 24 часа.": "Закрепим деталь за вами на 24 часа.",
+  "Номер телефона": "Номер телефона", "Забронировать на 24 часа": "Забронировать на 24 часа"
+});
+Object.assign(translations.ky, {
+  "Показать ещё": "Дагы көрсөтүү", "Добавлено в корзину": "Себетке кошулду",
+  "Товар забронирован на 24 часа": "Товар 24 саатка брондолду", "Вы вошли в аккаунт": "Аккаунтка кирдиңиз",
+  "Could not save the order. Please try again.": "Буйрутманы сактай алган жокпуз. Кайра аракет кылыңыз.",
+  "Ваша корзина": "Себетиңиз", "Удалить": "Өчүрүү", "Корзина пока пуста": "Себет азырынча бош",
+  "Бронирование детали": "Тетикти брондоо", "Закрепим деталь за вами на 24 часа.": "Тетик сиз үчүн 24 саатка сакталат.",
+  "Номер телефона": "Телефон номери", "Забронировать на 24 часа": "24 саатка брондоо"
+});
+Object.assign(translations.en, {
+  "Показать ещё": "Load more", "Добавлено в корзину": "Added to cart",
+  "Товар забронирован на 24 часа": "Item reserved for 24 hours", "Вы вошли в аккаунт": "You are signed in",
+  "Could not save the order. Please try again.": "Could not save the order. Please try again.",
+  "Ваша корзина": "Your cart", "Удалить": "Remove", "Корзина пока пуста": "Your cart is empty",
+  "Бронирование детали": "Reserve this part", "Закрепим деталь за вами на 24 часа.": "We will hold this part for you for 24 hours.",
+  "Номер телефона": "Phone number", "Забронировать на 24 часа": "Reserve for 24 hours"
+});
+const profileTranslations = {
+  ru: {
+    "Профиль — Auto Need": "Профиль — Auto Need", "Главная": "Главная", "Каталог": "Каталог", "О нас": "О нас", "Контакты": "Контакты",
+    "Вернуться в магазин": "Вернуться в магазин", "← Вернуться в магазин": "← Вернуться в магазин", "Мой профиль": "Мой профиль",
+    "Управляйте личными данными и настройками входа.": "Управляйте личными данными и настройками входа.",
+    "Личные данные": "Личные данные", "Имя и номер телефона для заказов.": "Имя и номер телефона для заказов.", "Имя": "Имя", "Телефон": "Телефон",
+    "Сохранить данные": "Сохранить данные", "Изменить email": "Изменить email", "Введите текущий пароль, чтобы подтвердить изменение адреса.": "Введите текущий пароль, чтобы подтвердить изменение адреса.",
+    "Новый email": "Новый email", "Текущий пароль": "Текущий пароль", "Обновить email": "Обновить email", "Изменить пароль": "Изменить пароль",
+    "Для смены пароля подтвердите текущий и задайте новый.": "Для смены пароля подтвердите текущий и задайте новый.", "Новый пароль": "Новый пароль",
+    "Повторите новый пароль": "Повторите новый пароль", "Обновить пароль": "Обновить пароль", "Выйти из аккаунта": "Выйти из аккаунта",
+    "Данные профиля сохранены.": "Данные профиля сохранены.", "Email успешно изменен. Для входа используйте новый адрес.": "Email успешно изменен. Для входа используйте новый адрес.",
+    "Пароль успешно изменен.": "Пароль успешно изменен.", "Новые пароли не совпадают.": "Новые пароли не совпадают.",
+    "Неверный текущий пароль.": "Неверный текущий пароль.", "Этот email уже используется.": "Этот email уже используется.",
+    "Email не изменился.": "Email не изменился.", "Введите корректный email.": "Введите корректный email.",
+    "Введите имя длиной не более 80 символов.": "Введите имя длиной не более 80 символов.", "Введите корректный номер телефона.": "Введите корректный номер телефона.",
+    "Пароль должен содержать от 8 до 128 символов.": "Пароль должен содержать от 8 до 128 символов.",
+    "Не удалось сохранить данные. Попробуйте ещё раз.": "Не удалось сохранить данные. Попробуйте ещё раз."
+  },
+  ky: {
+    "Профиль — Auto Need": "Профиль — Auto Need", "Главная": "Башкы бет", "Каталог": "Каталог", "О нас": "Биз жөнүндө", "Контакты": "Байланыш",
+    "Вернуться в магазин": "Дүкөнгө кайтуу", "← Вернуться в магазин": "← Дүкөнгө кайтуу", "Мой профиль": "Менин профилим",
+    "Управляйте личными данными и настройками входа.": "Жеке маалыматыңызды жана кирүү жөндөөлөрүн башкарыңыз.",
+    "Личные данные": "Жеке маалыматтар", "Имя и номер телефона для заказов.": "Буйрутмалар үчүн атыңыз жана телефон номериңиз.", "Имя": "Аты", "Телефон": "Телефон",
+    "Сохранить данные": "Маалыматты сактоо", "Изменить email": "Email дарегин өзгөртүү", "Введите текущий пароль, чтобы подтвердить изменение адреса.": "Email дарегин өзгөртүү үчүн учурдагы сырсөздү киргизиңиз.",
+    "Новый email": "Жаңы email", "Текущий пароль": "Учурдагы сырсөз", "Обновить email": "Email дарегин жаңыртуу", "Изменить пароль": "Сырсөздү өзгөртүү",
+    "Для смены пароля подтвердите текущий и задайте новый.": "Сырсөздү алмаштыруу үчүн учурдагы сырсөздү ырастап, жаңысын киргизиңиз.", "Новый пароль": "Жаңы сырсөз",
+    "Повторите новый пароль": "Жаңы сырсөздү кайталаңыз", "Обновить пароль": "Сырсөздү жаңыртуу", "Выйти из аккаунта": "Аккаунттан чыгуу",
+    "Данные профиля сохранены.": "Профиль маалыматы сакталды.", "Email успешно изменен. Для входа используйте новый адрес.": "Email ийгиликтүү өзгөрдү. Эми кирүү үчүн жаңы даректи колдонуңуз.",
+    "Пароль успешно изменен.": "Сырсөз ийгиликтүү өзгөрдү.", "Новые пароли не совпадают.": "Жаңы сырсөздөр дал келген жок.",
+    "Неверный текущий пароль.": "Учурдагы сырсөз туура эмес.", "Этот email уже используется.": "Бул email мурунтан колдонулууда.",
+    "Email не изменился.": "Жаңы email учурдагы дарек менен бирдей.", "Введите корректный email.": "Туура email дарегин киргизиңиз.",
+    "Введите имя длиной не более 80 символов.": "Атыңыз 80 белгиден ашпасын.", "Введите корректный номер телефона.": "Туура телефон номерин киргизиңиз.",
+    "Пароль должен содержать от 8 до 128 символов.": "Сырсөз 8ден 128ге чейин белгиден турушу керек.",
+    "Не удалось сохранить данные. Попробуйте ещё раз.": "Маалыматты сактоо мүмкүн болгон жок. Кайра аракет кылыңыз."
+  },
+  en: {
+    "Профиль — Auto Need": "Profile — Auto Need", "Главная": "Home", "Каталог": "Catalog", "О нас": "About Us", "Контакты": "Contacts",
+    "Вернуться в магазин": "Back to store", "← Вернуться в магазин": "← Back to store", "Мой профиль": "My profile",
+    "Управляйте личными данными и настройками входа.": "Manage your personal details and sign-in settings.",
+    "Личные данные": "Personal details", "Имя и номер телефона для заказов.": "Your name and phone number for orders.", "Имя": "Name", "Телефон": "Phone",
+    "Сохранить данные": "Save details", "Изменить email": "Change email", "Введите текущий пароль, чтобы подтвердить изменение адреса.": "Enter your current password to confirm the email change.",
+    "Новый email": "New email", "Текущий пароль": "Current password", "Обновить email": "Update email", "Изменить пароль": "Change password",
+    "Для смены пароля подтвердите текущий и задайте новый.": "Confirm your current password and choose a new one.", "Новый пароль": "New password",
+    "Повторите новый пароль": "Confirm new password", "Обновить пароль": "Update password", "Выйти из аккаунта": "Log out",
+    "Данные профиля сохранены.": "Profile details saved.", "Email успешно изменен. Для входа используйте новый адрес.": "Email updated. Use the new address next time you sign in.",
+    "Пароль успешно изменен.": "Password updated.", "Новые пароли не совпадают.": "The new passwords do not match.",
+    "Неверный текущий пароль.": "The current password is incorrect.", "Этот email уже используется.": "This email is already in use.",
+    "Email не изменился.": "Enter an email address different from the current one.", "Введите корректный email.": "Enter a valid email address.",
+    "Введите имя длиной не более 80 символов.": "Enter a name with no more than 80 characters.", "Введите корректный номер телефона.": "Enter a valid phone number.",
+    "Пароль должен содержать от 8 до 128 символов.": "Password must be 8 to 128 characters.",
+    "Не удалось сохранить данные. Попробуйте ещё раз.": "Could not save your changes. Please try again."
+  }
+};
+for (const language of Object.keys(profileTranslations)) Object.assign(translations[language], profileTranslations[language]);
+
 let currentLanguage = localStorage.getItem("autoneed-language") || "ru";
 
 function translateText(text) {
-  if (currentLanguage === "ru") return text;
-  const direct = translations[currentLanguage]?.[text] ?? adminTranslations[currentLanguage]?.[text];
-  return direct || text;
+  const source = String(text ?? "");
+  const key = source.trim();
+  const direct = translations[currentLanguage]?.[key] ?? adminTranslations[currentLanguage]?.[key];
+  if (direct == null) return source;
+  const leading = source.length - source.trimStart().length;
+  const trailing = source.trimEnd().length;
+  return `${source.slice(0, leading)}${direct}${source.slice(trailing)}`;
+}
+
+function translateSubtree(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (!node.textContent.trim()) continue;
+    node.originalText ??= node.textContent;
+    node.textContent = translateText(node.originalText);
+  }
+  root.querySelectorAll?.("[placeholder]").forEach((element) => {
+    element.dataset.originalPlaceholder ??= element.placeholder;
+    element.placeholder = translateText(element.dataset.originalPlaceholder);
+  });
+  root.querySelectorAll?.("[aria-label]").forEach((element) => {
+    element.dataset.originalAria ??= element.getAttribute("aria-label");
+    element.setAttribute("aria-label", translateText(element.dataset.originalAria));
+  });
 }
 
 function applyLanguage(lang) {
   currentLanguage = lang;
   localStorage.setItem("autoneed-language", lang);
   document.documentElement.lang = lang === "ky" ? "ky" : lang;
+  const originalTitle = document.documentElement.dataset.originalTitle || document.title;
+  document.documentElement.dataset.originalTitle = originalTitle;
+  document.title = translateText(originalTitle);
   document.querySelectorAll("[data-language]").forEach((button) => { button.textContent = lang.toUpperCase(); });
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
@@ -90,21 +276,20 @@ function applyLanguage(lang) {
     if (!el.dataset.originalAria) el.dataset.originalAria = el.getAttribute("aria-label");
     el.setAttribute("aria-label", translateText(el.dataset.originalAria));
   });
-  renderCategories();
-  renderProducts();
+  filterProducts();
   document.documentElement.classList.remove("language-pending");
   closeLanguageMenu();
 }
 
 const BASE_PRODUCTS = [
-  {id:"p8",name:"Тормозной диск Brembo",category:"Тормозная система",price:5340,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=800&q=85",description:"Равномерное рассеивание тепла и стабильная эффективность торможения для уверенного контроля.",compatibility:"Toyota Corolla, Camry"},
-  {id:"p4",name:"Свечи зажигания NGK Laser",category:"Электрика",price:2150,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1600661653561-629509216228?auto=format&fit=crop&w=800&q=85",description:"Иридиевые свечи обеспечивают стабильное зажигание, экономию топлива и лёгкий запуск двигателя.",compatibility:"Hyundai Solaris, Kia Rio"},
-  {id:"p1",name:"Масляный фильтр Bosch Premium",category:"Расходники",price:890,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=85",description:"Фильтр премиум-класса очищает моторное масло от загрязнений и помогает продлить ресурс двигателя.",compatibility:"Toyota Camry, Corolla, RAV4"},
-  {id:"p3",name:"Амортизатор передний KYB",category:"Подвеска",price:6890,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=800&q=85",description:"Газомасляный амортизатор обеспечивает устойчивость и комфорт даже на неровной дороге.",compatibility:"Toyota Camry 2012–2017"},
-  {id:"p2",name:"Тормозные колодки Akebono",category:"Тормозная система",price:4250,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=85",description:"Тихое и уверенное торможение в любых погодных условиях.",compatibility:"Honda Accord, CR-V, Civic"},
-  {id:"p9",name:"Аккумулятор Varta Blue",category:"Электрика",price:9200,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=800&q=85",description:"Надёжный запуск двигателя и стабильное питание бортовой электроники.",compatibility:"Большинство легковых автомобилей"},
-  {id:"p5",name:"Воздушный фильтр Mann-Filter",category:"Расходники",price:1350,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1600661653561-629509216228?auto=format&fit=crop&w=800&q=85",description:"Высокая степень фильтрации защищает двигатель от пыли.",compatibility:"Volkswagen Polo, Golf"},
-  {id:"p6",name:"Комплект ремня ГРМ Gates",category:"Двигатель",price:7980,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=85",description:"Комплект для точной синхронизации двигателя: ремень, ролики и крепёж.",compatibility:"Hyundai Tucson, Elantra"}
+  {id:"p8",name:"Тормозной диск Brembo",category:"Тормозная система",price:5340,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=480&q=70",description:"Равномерное рассеивание тепла и стабильная эффективность торможения для уверенного контроля.",compatibility:"Toyota Corolla, Camry"},
+  {id:"p4",name:"Свечи зажигания NGK Laser",category:"Электрика",price:2150,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1600661653561-629509216228?auto=format&fit=crop&w=480&q=70",description:"Иридиевые свечи обеспечивают стабильное зажигание, экономию топлива и лёгкий запуск двигателя.",compatibility:"Hyundai Solaris, Kia Rio"},
+  {id:"p1",name:"Масляный фильтр Bosch Premium",category:"Расходники",price:890,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=480&q=70",description:"Фильтр премиум-класса очищает моторное масло от загрязнений и помогает продлить ресурс двигателя.",compatibility:"Toyota Camry, Corolla, RAV4"},
+  {id:"p3",name:"Амортизатор передний KYB",category:"Подвеска",price:6890,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=480&q=70",description:"Газомасляный амортизатор обеспечивает устойчивость и комфорт даже на неровной дороге.",compatibility:"Toyota Camry 2012–2017"},
+  {id:"p2",name:"Тормозные колодки Akebono",category:"Тормозная система",price:4250,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=480&q=70",description:"Тихое и уверенное торможение в любых погодных условиях.",compatibility:"Honda Accord, CR-V, Civic"},
+  {id:"p9",name:"Аккумулятор Varta Blue",category:"Электрика",price:9200,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=480&q=70",description:"Надёжный запуск двигателя и стабильное питание бортовой электроники.",compatibility:"Большинство легковых автомобилей"},
+  {id:"p5",name:"Воздушный фильтр Mann-Filter",category:"Расходники",price:1350,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1600661653561-629509216228?auto=format&fit=crop&w=480&q=70",description:"Высокая степень фильтрации защищает двигатель от пыли.",compatibility:"Volkswagen Polo, Golf"},
+  {id:"p6",name:"Комплект ремня ГРМ Gates",category:"Двигатель",price:7980,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=480&q=70",description:"Комплект для точной синхронизации двигателя: ремень, ролики и крепёж.",compatibility:"Hyundai Tucson, Elantra"}
 ];
 
 // Merge admin-added products from /admin panel with the base catalog.
@@ -125,7 +310,7 @@ function loadAdminProducts() {
       price:       Number(p.price) || 0,
       rating:      Number(p.rating) || 0,
       reviews:     Number(p.baseReviews) || 0,
-      image:       p.image || "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=85",
+      image:       p.image || "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=480&q=70",
       description: p.description || "",
       compatibility: p.compatibility || "—",
       inStock:     p.inStock !== false,
@@ -154,31 +339,72 @@ function getProductStats(product) {
   return {rating, reviews: product.reviews + reviews.length};
 }
 
-function money(value) { return `${new Intl.NumberFormat("ru-RU").format(value)} сом`; }
+function money(value) {
+  const locale = currentLanguage === "ky" ? "ky-KG" : currentLanguage === "en" ? "en-US" : "ru-RU";
+  const currency = currentLanguage === "en" ? "KGS" : "сом";
+  return `${new Intl.NumberFormat(locale).format(value)} ${currency}`;
+}
 function toast(message) { const el = document.createElement("div"); el.className = "toast"; el.textContent = message; document.body.append(el); setTimeout(() => el.remove(), 2500); }
 function updateCounters() {
   document.querySelectorAll("[data-cart-count]").forEach((el) => { el.textContent = cart.reduce((sum, item) => sum + item.qty, 0); });
   document.querySelectorAll("[data-wishlist-count]").forEach((el) => { el.textContent = wishlist.length; });
 }
 function productCard(product, index) {
-  return `<article class="product-card" data-product="${product.id}"><div class="product-image-wrap"><img class="product-image" src="${product.image}" alt="${translateText(product.name)}" loading="lazy"><span class="product-tag">${index < 3 ? (index === 0 ? "−15%" : index === 1 ? "−20%" : "TOP") : ""}</span><button class="product-heart ${wishlist.includes(product.id) ? "active" : ""}" data-wish="${product.id}" aria-label="${translateText("Избранное")}">♡</button></div><div class="product-info"><h3 class="product-title">${translateText(product.name)}</h3><div class="product-rating"><span class="stars">★</span><strong>${getProductStats(product).rating.toFixed(1)}</strong><span class="rating-count">(${getProductStats(product).reviews})</span></div><div class="product-meta"><span class="product-price">${money(product.price)}</span><span class="stock">${translateText("В наличии")}</span></div><div class="product-actions"><button class="add-cart" data-add="${product.id}">🛒 ${translateText("В корзину")}</button><button class="reserve-btn" data-reserve="${product.id}">${translateText("Бронь 24 ч")}</button></div></div></article>`;
+  const stats = getProductStats(product);
+  return `<article class="product-card" data-product="${product.id}"><div class="product-image-wrap"><img class="product-image" src="${product.image}" alt="${translateText(product.name)}" loading="lazy" decoding="async"><span class="product-tag">${index < 3 ? (index === 0 ? "−15%" : index === 1 ? "−20%" : "TOP") : ""}</span><button class="product-heart ${wishlist.includes(product.id) ? "active" : ""}" data-wish="${product.id}" aria-label="${translateText("Избранное")}">♡</button></div><div class="product-info"><h3 class="product-title">${translateText(product.name)}</h3><div class="product-rating"><span class="stars">★</span><strong>${stats.rating.toFixed(1)}</strong><span class="rating-count">(${stats.reviews})</span></div><div class="product-meta"><span class="product-price">${money(product.price)}</span><span class="stock">${translateText("В наличии")}</span></div><div class="product-actions"><button class="add-cart" data-add="${product.id}">🛒 ${translateText("В корзину")}</button><button class="reserve-btn" data-reserve="${product.id}">${translateText("Бронь 24 ч")}</button></div></div></article>`;
 }
-function renderProducts() {
+const PRODUCT_BATCH_SIZE = 24;
+function renderProducts(append = false) {
   const host = document.querySelector("[data-products]");
   if (!host) return;
   const limit = Number(host.dataset.limit || 0);
-  host.innerHTML = filteredProducts.slice(0, limit || filteredProducts.length).map(productCard).join("");
-  host.querySelectorAll("[data-add]").forEach((button) => button.addEventListener("click", (event) => { event.stopPropagation(); addCart(button.dataset.add); }));
-  host.querySelectorAll("[data-wish]").forEach((button) => button.addEventListener("click", (event) => { event.stopPropagation(); toggleWish(button.dataset.wish); }));
-  host.querySelectorAll("[data-reserve]").forEach((button) => button.addEventListener("click", (event) => { event.stopPropagation(); openReserve(button.dataset.reserve); }));
-  host.querySelectorAll("[data-product]").forEach((card) => card.addEventListener("click", () => openProduct(card.dataset.product)));
+  const total = Math.min(limit || filteredProducts.length, filteredProducts.length);
+  const start = append ? Number(host.dataset.renderedCount || 0) : 0;
+  const end = Math.min(start + PRODUCT_BATCH_SIZE, total);
+  const cards = filteredProducts.slice(start, end).map(productCard).join("");
+  if (append) host.insertAdjacentHTML("beforeend", cards);
+  else host.innerHTML = cards;
+  host.dataset.renderedCount = String(end);
+  if (!host.dataset.handlersBound) {
+    host.dataset.handlersBound = "true";
+    host.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-add], [data-wish], [data-reserve]");
+      if (button && host.contains(button)) {
+        if (button.hasAttribute("data-add")) addCart(button.dataset.add);
+        else if (button.hasAttribute("data-wish")) toggleWish(button.dataset.wish);
+        else openReserve(button.dataset.reserve);
+        return;
+      }
+      const card = event.target.closest("[data-product]");
+      if (card && host.contains(card)) openProduct(card.dataset.product);
+    });
+  }
+  let moreButton = host.nextElementSibling;
+  if (!moreButton?.matches("[data-load-more]")) {
+    moreButton = document.createElement("button");
+    moreButton.type = "button";
+    moreButton.className = "gold-button load-more-button";
+    moreButton.dataset.loadMore = "";
+    moreButton.textContent = translateText("Показать ещё");
+    moreButton.addEventListener("click", () => renderProducts(true));
+    host.after(moreButton);
+  }
+  moreButton.hidden = end >= total;
   updateCounters();
 }
 function renderCategories() {
   const host = document.querySelector("[data-categories]");
   if (!host) return;
   host.innerHTML = categories.map((category) => `<button class="${activeCategory === category ? "active" : ""}" data-category="${category}">${translateText(category)}</button>`).join("");
-  host.querySelectorAll("[data-category]").forEach((button) => button.addEventListener("click", () => { activeCategory = button.dataset.category; filterProducts(); }));
+  if (!host.dataset.handlersBound) {
+    host.dataset.handlersBound = "true";
+    host.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-category]");
+      if (!button || !host.contains(button)) return;
+      activeCategory = button.dataset.category;
+      filterProducts();
+    });
+  }
 }
 function filterProducts() {
   const query = (document.querySelector("[data-search]")?.value || "").toLowerCase();
@@ -188,21 +414,28 @@ function filterProducts() {
   if (sort === "high") filteredProducts.sort((a, b) => b.price - a.price);
   if (sort === "rating") filteredProducts.sort((a, b) => b.rating - a.rating);
   const result = document.querySelector("[data-results]");
-  if (result) result.textContent = `${filteredProducts.length} товаров`;
+  if (result) result.textContent = currentLanguage === "en"
+    ? `${filteredProducts.length} products`
+    : currentLanguage === "ky" ? `${filteredProducts.length} товар` : `${filteredProducts.length} товаров`;
   renderCategories(); renderProducts();
 }
 function addCart(id) {
   const item = cart.find((entry) => entry.id === id);
   if (item) item.qty += 1; else cart.push({id, qty: 1});
-  put("cart", cart); updateCounters(); toast("Добавлено в корзину");
+  put("cart", cart); updateCounters(); toast(translateText("Добавлено в корзину"));
 }
 function toggleWish(id) {
   wishlist = wishlist.includes(id) ? wishlist.filter((item) => item !== id) : [...wishlist, id];
-  put("wishlist", wishlist); renderProducts(); updateCounters();
+  put("wishlist", wishlist);
+  document.querySelectorAll("[data-wish]").forEach((button) => {
+    if (button.dataset.wish === id) button.classList.toggle("active", wishlist.includes(id));
+  });
+  updateCounters();
 }
 function openOverlay(content, className = "modal") {
   const overlay = document.createElement("div"); overlay.className = "overlay";
   const panel = document.createElement("section"); panel.className = className; panel.innerHTML = content;
+  translateSubtree(panel);
   overlay.append(panel); overlay.addEventListener("click", (event) => { if (event.target === overlay) overlay.remove(); });
   panel.querySelector("[data-close]")?.addEventListener("click", () => overlay.remove());
   document.body.append(overlay); return panel;
@@ -233,7 +466,7 @@ function openProduct(id) {
     const text = new FormData(event.currentTarget).get("review").trim();
     if (!text) return;
     const reviews = get(`reviews-${id}`, []);
-    reviews.push({rating: selectedRating, text});
+    reviews.push({rating: selectedRating, text, email: user.email || "", name: user.name || "", createdAt: Date.now()});
     put(`reviews-${id}`, reviews);
     panel.closest(".overlay").remove();
     toast(translateText("Спасибо за отзыв!"));
@@ -243,10 +476,50 @@ function openProduct(id) {
 function openReserve(id) {
   const product = products.find((entry) => entry.id === id); if (!product) return;
   const panel = openOverlay(`<div class="panel-heading"><div><small>AUTO NEED</small><h2>Бронирование детали</h2></div><button class="close-button" data-close>×</button></div><p class="muted">Закрепим «${product.name}» за вами на 24 часа.</p><form class="form-stack" data-reserve-form><label>Номер телефона<input name="phone" type="tel" placeholder="+996 700 000 000" required></label><button class="gold-button">Забронировать на 24 часа</button></form>`);
-  panel.querySelector("[data-reserve-form]").addEventListener("submit", (event) => { event.preventDefault(); bookings = get("bookings", []); bookings.push({id, phone: new FormData(event.currentTarget).get("phone"), until: Date.now() + 86400000}); put("bookings", bookings); panel.closest(".overlay").remove(); toast("Товар забронирован на 24 часа"); });
+  panel.querySelector("[data-reserve-form]").addEventListener("submit", (event) => { event.preventDefault(); bookings = get("bookings", []); bookings.push({id, email: user?.email || "", phone: new FormData(event.currentTarget).get("phone"), name: product.name, until: Date.now() + 86400000}); put("bookings", bookings); panel.closest(".overlay").remove(); toast(translateText("Товар забронирован на 24 часа")); });
 }
 function openCart() {
   const panel = openOverlay(`<div class="panel-heading"><div><small>AUTO NEED</small><h2>Ваша корзина</h2></div><button class="close-button" data-close>×</button></div><div class="drawer-content">${cart.length ? cart.map((item) => { const p = products.find((product) => product.id === item.id); return `<div class="cart-row"><img src="${p.image}" alt=""><div class="cart-product"><strong>${p.name}</strong><small>${money(p.price)}</small><div class="quantity"><button data-minus="${p.id}">−</button>${item.qty}<button data-plus="${p.id}">+</button></div></div><div class="cart-end">${money(p.price * item.qty)}<button class="remove-button" data-remove="${p.id}">Удалить</button></div></div>`; }).join("") : `<div class="empty-panel">Корзина пока пуста</div>`}</div>`);
+  if (cart.length) {
+    const checkout = document.createElement("form");
+    checkout.className = "form-stack checkout-form";
+    const orderButtonText = currentLanguage === "ky" ? "Буйрутманы жөнөтүү" : currentLanguage === "en" ? "Place order" : "Оформить заказ";
+    checkout.innerHTML = `<label>${translateText("Ваше имя")}<input name="name" autocomplete="name" maxlength="120" required></label><label>${translateText("Телефон")}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required></label><button class="gold-button full-button" type="submit">${orderButtonText}</button><p class="muted" data-order-status role="status" aria-live="polite"></p>`;
+    translateSubtree(checkout);
+    panel.append(checkout);
+    checkout.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitButton = checkout.querySelector("button[type='submit']");
+      const status = checkout.querySelector("[data-order-status]");
+      submitButton.disabled = true;
+      status.textContent = "";
+      const formData = new FormData(checkout);
+      const items = cart.map((item) => {
+        const product = products.find((entry) => entry.id === item.id);
+        return product ? { id: product.id, name: product.name, price: product.price, qty: item.qty } : null;
+      }).filter(Boolean);
+      try {
+        const response = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: formData.get("name"), phone: formData.get("phone"), email: user?.email || "", items }),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.message || "Order could not be saved.");
+        const savedOrders = get("orders", []);
+        savedOrders.unshift({number: result.order.number, created: result.order.created, name: formData.get("name"), phone: formData.get("phone"), email: user?.email || "", items, total: items.reduce((sum, item) => sum + item.price * item.qty, 0), status: "new"});
+        put("orders", savedOrders);
+        cart = [];
+        put("cart", cart);
+        panel.closest(".overlay").remove();
+        updateCounters();
+        toast(currentLanguage === "ky" ? "Буйрутма кабыл алынды" : currentLanguage === "en" ? "Order received" : `Заказ №${result.order.number} принят`);
+      } catch (error) {
+        status.textContent = translateText(error.message || "Could not save the order. Please try again.");
+        submitButton.disabled = false;
+      }
+    });
+  }
   panel.querySelectorAll("[data-plus]").forEach((button) => button.addEventListener("click", () => { addCart(button.dataset.plus); panel.closest(".overlay").remove(); openCart(); }));
   panel.querySelectorAll("[data-minus]").forEach((button) => button.addEventListener("click", () => { const item = cart.find((entry) => entry.id === button.dataset.minus); item.qty -= 1; cart = cart.filter((entry) => entry.qty > 0); put("cart", cart); panel.closest(".overlay").remove(); openCart(); updateCounters(); }));
   panel.querySelectorAll("[data-remove]").forEach((button) => button.addEventListener("click", () => { cart = cart.filter((entry) => entry.id !== button.dataset.remove); put("cart", cart); panel.closest(".overlay").remove(); openCart(); updateCounters(); }));
@@ -303,7 +576,7 @@ function openAdmin() {
   });
   const linePoints = chartPoints.map((point) => `${point.x},${point.y}`).join(" ");
   const areaPoints = `${chartPadding},${chartHeight - chartPadding} ${linePoints} ${chartWidth - chartPadding},${chartHeight - chartPadding}`;
-  const categoryColors = ["#dda82a", "#617b49", "#bd7253", "#8b7651", "#c89b3c"];
+  const categoryColors = ["#f07836", "#617b49", "#bd7253", "#8b7651", "#c89b3c"];
   const categoryRows = categories.slice(1).map((category, index) => ({
     category,
     count: products.filter((product) => product.category === category).length,
@@ -483,7 +756,7 @@ function openAuthV2() {
         response=await fetch(`/api/auth/${mode}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password:data.password})});result=await response.json();if(!response.ok)throw new Error(result.error||"SERVER_ERROR");
         const savedProfile = get("user", null);
         const sameUser = savedProfile?.email === result.user.email;
-        user={...(sameUser ? savedProfile : {}),email:result.user.email,name:sameUser && savedProfile.name && savedProfile.name !== savedProfile.email ? savedProfile.name : profileNameFromEmail(result.user.email),phone:sameUser ? (savedProfile.phone || "") : ""};put("user",user);panel.closest(".overlay").remove();if(mode==="register")openAuthV2();else toast(t.login);return;
+        user={...(sameUser ? savedProfile : {}),email:result.user.email,name:result.user.name || (sameUser && savedProfile.name && savedProfile.name !== savedProfile.email ? savedProfile.name : profileNameFromEmail(result.user.email)),phone:result.user.phone ?? (sameUser ? savedProfile.phone || "" : "")};put("user",user);panel.closest(".overlay").remove();if(mode==="register")location.href="profile.html";else toast(t.login);return;
       }
       if(mode==="forgot-email"){
         response=await fetch("/api/auth/password/forgot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});result=await response.json();if(!response.ok)throw new Error(result.error||"SERVER_ERROR");mode="forgot-code";render(t.emailSent);return;
@@ -499,14 +772,138 @@ function openAuthV2() {
   });
 }
 
+function initializeProfilePage() {
+  const root = document.querySelector("[data-profile-page]");
+  if (!root) return;
+  if (!user?.email) {
+    location.replace("index.html");
+    return;
+  }
+  root.hidden = false;
+
+  const refreshSummary = () => {
+    const name = user.name && user.name !== user.email ? user.name : profileNameFromEmail(user.email);
+    root.querySelector("[data-profile-name]").textContent = name;
+    root.querySelector("[data-profile-email]").textContent = user.email;
+    root.querySelector("[data-profile-avatar]").textContent = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toLocaleUpperCase()).join("") || "A";
+    const details = root.querySelector("[data-profile-details-form]");
+    details.elements.name.value = user.name && user.name !== user.email ? user.name : profileNameFromEmail(user.email);
+    details.elements.phone.value = user.phone || "";
+  };
+  const feedback = (section, message, isError = false) => {
+    const element = root.querySelector(`[data-profile-feedback="${section}"]`);
+    if (!element) return;
+    element.classList.toggle("error", isError);
+    element.textContent = translateText(message);
+  };
+  const request = async (path, payload) => {
+    const response = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || "SERVER_ERROR");
+    return result;
+  };
+  const showError = (section, error) => {
+    const messages = {
+      INVALID_CREDENTIALS: "Неверный текущий пароль.",
+      INVALID_NAME: "Введите имя длиной не более 80 символов.",
+      INVALID_PHONE: "Введите корректный номер телефона.",
+      INVALID_EMAIL: "Введите корректный email.",
+      EMAIL_EXISTS: "Этот email уже используется.",
+      EMAIL_UNCHANGED: "Email не изменился.",
+      INVALID_PASSWORD: "Пароль должен содержать от 8 до 128 символов.",
+      PASSWORD_MISMATCH: "Новые пароли не совпадают.",
+      SERVER_ERROR: "Не удалось сохранить данные. Попробуйте ещё раз.",
+    };
+    feedback(section, messages[error.message] || "Не удалось сохранить данные. Попробуйте ещё раз.", true);
+  };
+  const submitWithState = async (form, section, action) => {
+    const button = form.querySelector("button[type='submit']");
+    button.disabled = true;
+    feedback(section, "");
+    try { await action(); }
+    catch (error) { showError(section, error); }
+    finally { button.disabled = false; }
+  };
+
+  refreshSummary();
+  root.querySelector("[data-profile-details-form]").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    submitWithState(form, "details", async () => {
+      const result = await request("/api/auth/profile/details", {
+        email: user.email,
+        password: data.password,
+        name: data.name,
+        phone: data.phone,
+      });
+      user = { ...user, name: result.user.name, phone: result.user.phone };
+      put("user", user);
+      refreshSummary();
+      form.elements.password.value = "";
+      feedback("details", "Данные профиля сохранены.");
+    });
+  });
+
+  root.querySelector("[data-profile-email-form]").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    submitWithState(form, "email", async () => {
+      const result = await request("/api/auth/profile/email", {
+        currentEmail: user.email,
+        newEmail: data.newEmail,
+        password: data.password,
+      });
+      user = { ...user, email: result.user.email };
+      put("user", user);
+      refreshSummary();
+      form.reset();
+      feedback("email", "Email успешно изменен. Для входа используйте новый адрес.");
+    });
+  });
+
+  root.querySelector("[data-profile-password-form]").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    submitWithState(form, "password", async () => {
+      if (data.newPassword !== data.confirmPassword) throw new Error("PASSWORD_MISMATCH");
+      await request("/api/auth/profile/password", {
+        email: user.email,
+        currentPassword: data.currentPassword,
+        newPassword: data.newPassword,
+      });
+      form.reset();
+      feedback("password", "Пароль успешно изменен.");
+    });
+  });
+
+  root.querySelector("[data-profile-logout]").addEventListener("click", () => {
+    user = null;
+    put("user", null);
+    location.href = "index.html";
+  });
+}
+
 function openAuth() {
   const panel = openOverlay(`<div class="panel-heading"><div><small>AUTO NEED</small><h2>Добро пожаловать</h2></div><button class="close-button" data-close>×</button></div><form class="form-stack" data-auth-form><label>Номер телефона<input name="phone" type="tel" required></label><label>Пароль<input name="password" type="password" required></label><button class="gold-button">Войти</button></form>`);
-  panel.querySelector("[data-auth-form]").addEventListener("submit", (event) => { event.preventDefault(); user = {phone: new FormData(event.currentTarget).get("phone")}; put("user", user); panel.closest(".overlay").remove(); toast("Вы вошли в аккаунт"); });
+  panel.querySelector("[data-auth-form]").addEventListener("submit", (event) => { event.preventDefault(); user = {phone: new FormData(event.currentTarget).get("phone")}; put("user", user); panel.closest(".overlay").remove(); toast(translateText("Вы вошли в аккаунт")); });
 }
 document.querySelectorAll("[data-add]").forEach((button) => button.addEventListener("click", () => addCart(button.dataset.add)));
 document.querySelectorAll("[data-cart]").forEach((button) => button.addEventListener("click", openCart));
 document.querySelectorAll("[data-wishlist]").forEach((button) => button.addEventListener("click", openWishlist));
-document.querySelectorAll("[data-auth]").forEach((button) => button.addEventListener("click", openAuthV2));
+document.querySelectorAll("[data-auth]").forEach((button) => button.addEventListener("click", () => {
+  if (user?.email) {
+    if (page !== "profile") location.href = "profile.html";
+    return;
+  }
+  openAuthV2();
+}));
 document.querySelectorAll("[data-settings]").forEach((button) => button.addEventListener("click", openSettings));
 // Admin panel is accessible only via /admin URL — no buttons in header or footer.
 function closeLanguageMenu() {
@@ -542,9 +939,42 @@ document.querySelectorAll("[data-theme]").forEach((button) => button.addEventLis
   updateThemeButtons();
 }));
 document.querySelectorAll(".menu-toggle").forEach((button) => button.addEventListener("click", () => document.querySelector(".main-nav").classList.toggle("open")));
-document.querySelector("[data-search]")?.addEventListener("input", filterProducts);
+// Warm same-site pages before navigation so the next screen can use the browser cache.
+const prefetchedPages = new Set();
+function prefetchPageFromLink(target) {
+  const link = target instanceof Element ? target.closest("a[href]") : null;
+  if (!link || !link.href || prefetchedPages.has(link.href)) return;
+  const connection = navigator.connection;
+  if (connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType)) return;
+  const destination = new URL(link.href, location.href);
+  if (destination.origin !== location.origin || destination.pathname === location.pathname || !/\.(html)?$/i.test(destination.pathname)) return;
+  const hint = document.createElement("link");
+  hint.rel = "prefetch";
+  hint.href = destination.href;
+  hint.as = "document";
+  document.head.append(hint);
+  prefetchedPages.add(link.href);
+}
+document.addEventListener("pointerover", (event) => prefetchPageFromLink(event.target), {passive:true});
+document.addEventListener("focusin", (event) => prefetchPageFromLink(event.target));
+document.addEventListener("touchstart", (event) => prefetchPageFromLink(event.target), {passive:true});
+let searchDebounceTimer;
+document.querySelector("[data-search]")?.addEventListener("input", () => {
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(filterProducts, 120);
+});
 document.querySelector("[data-sort]")?.addEventListener("change", filterProducts);
-document.querySelector("[data-contact-form]")?.addEventListener("submit", (event) => { event.preventDefault(); event.currentTarget.reset(); toast("Сообщение отправлено. Мы свяжемся с вами."); });
+document.querySelector("[data-contact-form]")?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const formData = new FormData(form);
+  const name = String(formData.get("name") || "").trim();
+  const phone = String(formData.get("phone") || "").trim();
+  const message = String(formData.get("message") || "").trim();
+  const text = `Здравствуйте! Сообщение с сайта Auto Need.\nИмя: ${name}\nТелефон: ${phone}\nСообщение: ${message}`;
+  const whatsappUrl = `https://wa.me/996501306654?text=${encodeURIComponent(text)}`;
+  window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+});
 if (localStorage.getItem("autoneed-theme") === "dark") {
   document.body.classList.add("dark");
   document.documentElement.classList.add("dark-preload");
@@ -554,3 +984,4 @@ if (localStorage.getItem("autoneed-theme") === "dark") {
 updateThemeButtons();
 renderCategories(); filterProducts(); updateCounters();
 if (currentLanguage !== "ru") applyLanguage(currentLanguage);
+initializeProfilePage();

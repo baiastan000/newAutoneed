@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="/style.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; }
-    body { background: var(--paper); color: var(--ink); font-family: "DM Sans", sans-serif; }
+    html { min-height: 100%; }
+    body { height: auto; min-height: 100vh; margin: 0; background: var(--paper); color: var(--ink); font-family: "DM Sans", sans-serif; }
 
     .view { display: none; }
     .view.active { display: flex; }
@@ -21,14 +21,14 @@
       flex-direction: column; align-items: center; justify-content: center;
       min-height: 100vh; padding: 24px 16px;
       background: radial-gradient(ellipse at 65% 25%, #f3ece033 0%, transparent 65%),
-                  radial-gradient(ellipse at 15% 80%, #dda82a0d 0%, transparent 60%);
+                  radial-gradient(ellipse at 15% 80%, #f078360d 0%, transparent 60%);
     }
     .login-top { display:flex; flex-direction:column; align-items:center; gap:6px; margin-bottom:28px; text-align:center; user-select:none; }
     .login-brand { display:flex; align-items:center; gap:10px; text-decoration:none; margin-bottom:4px; }
-    .login-brand-name { font-family:"Playfair Display",serif; font-size:19px; font-weight:700; color:#75571e; letter-spacing:.04em; }
-    .dark .login-brand-name { color:#e4bd5f; }
+    .login-brand-name { font-family:"Playfair Display",serif; font-size:19px; font-weight:700; color:#bd4f1b; letter-spacing:.04em; }
+    .dark .login-brand-name { color:#ff9a62; }
     .login-brand-name span { color:var(--gold-dark); }
-    .admin-giant { font-family:"Playfair Display",serif; font-size:clamp(64px,13vw,110px); font-weight:700; letter-spacing:.1em; line-height:1; color:#dda82a12; -webkit-text-stroke:2px var(--gold-dark); }
+    .admin-giant { font-family:"Playfair Display",serif; font-size:clamp(64px,13vw,110px); font-weight:700; letter-spacing:.1em; line-height:1; color:#f0783612; -webkit-text-stroke:2px var(--gold-dark); }
     .login-sub { color:var(--muted); font-size:10px; letter-spacing:.2em; text-transform:uppercase; }
 
     .login-card { width:100%; max-width:400px; padding:28px 26px 22px; border:1px solid var(--line); border-radius:16px; background:var(--white); box-shadow:0 20px 60px #1a140a14; }
@@ -50,8 +50,8 @@
     .eye-btn:hover { color:var(--gold-dark); }
     .eye-icon { width:18px; height:18px; display:block; }
 
-    .login-btn { display:flex; width:100%; height:46px; align-items:center; justify-content:center; gap:9px; margin-top:16px; border:none; border-radius:10px; background:linear-gradient(135deg,#f0c34e,#dca323); color:#211807; cursor:pointer; font:inherit; font-size:13px; font-weight:700; box-shadow:0 5px 18px #b784202b; transition:transform .14s,background .14s,opacity .2s; }
-    .login-btn:hover:not(:disabled) { background:#f5ca5b; transform:translateY(-1px); }
+    .login-btn { display:flex; width:100%; height:46px; align-items:center; justify-content:center; gap:9px; margin-top:16px; border:none; border-radius:10px; background:linear-gradient(135deg,#f07836,#dc6224); color:#211807; cursor:pointer; font:inherit; font-size:13px; font-weight:700; box-shadow:0 5px 18px #b784202b; transition:transform .14s,background .14s,opacity .2s; }
+    .login-btn:hover:not(:disabled) { background:#ff9859; transform:translateY(-1px); }
     .login-btn:disabled { opacity:.55; cursor:not-allowed; }
 
     .msg-error { display:none; margin-top:10px; padding:10px 12px; border:1px solid #e8b2b2; border-radius:8px; background:#fff2f2; color:#b74e40; font-size:11px; line-height:1.5; }
@@ -79,8 +79,8 @@
     .adm-topbar { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:14px; height:60px; padding:0 max(3%,calc((100vw - 1300px)/2)); border-bottom:1px solid var(--line); background:#f8f7f3eb; backdrop-filter:blur(14px); }
     .dark .adm-topbar { background:#11100eeb; }
     .adm-topbar-brand { display:flex; align-items:center; gap:8px; text-decoration:none; flex-shrink:0; }
-    .adm-topbar-title { font-family:"Playfair Display",serif; font-size:15px; font-weight:700; color:#75571e; }
-    .dark .adm-topbar-title { color:#e4bd5f; }
+    .adm-topbar-title { font-family:"Playfair Display",serif; font-size:15px; font-weight:700; color:#bd4f1b; }
+    .dark .adm-topbar-title { color:#ff9a62; }
     .adm-topbar-title span { color:var(--gold-dark); }
     .adm-badge { padding:3px 9px; border:1px solid var(--gold); border-radius:20px; color:var(--gold-dark); font-size:9px; font-weight:700; letter-spacing:.08em; }
     .adm-topbar-gap { flex:1; }
@@ -94,7 +94,7 @@
     .adm-nav { display:flex; flex-direction:column; gap:2px; }
     .adm-nav-item { display:flex; align-items:center; gap:10px; padding:10px 14px; border:none; border-radius:9px; background:transparent; color:var(--muted); cursor:pointer; font:inherit; font-size:12px; font-weight:500; text-align:left; transition:background .15s,color .15s; }
     .adm-nav-item:hover { background:var(--soft); color:var(--ink); }
-    .adm-nav-item.active { background:linear-gradient(135deg,#f0c34e22,#dca32322); color:var(--gold-dark); font-weight:700; }
+    .adm-nav-item.active { background:linear-gradient(135deg,#f0783622,#dc622422); color:var(--gold-dark); font-weight:700; }
     .adm-nav-icon { font-size:16px; width:20px; text-align:center; }
     .adm-content { padding:28px 0 48px 28px; min-width:0; }
     .adm-page { display:none; }
@@ -133,7 +133,7 @@
     .adm-label input,.adm-label select,.adm-label textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:7px; background:var(--paper); color:var(--ink); font:inherit; font-size:12px; outline:none; transition:border-color .15s; }
     .adm-label input:focus,.adm-label select:focus,.adm-label textarea:focus { border-color:var(--gold); }
     .adm-label textarea { resize:vertical; min-height:68px; }
-    .adm-submit-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 22px; height:40px; border:none; border-radius:8px; background:linear-gradient(135deg,#f0c34e,#dca323); color:#211807; cursor:pointer; font:inherit; font-size:12px; font-weight:700; box-shadow:0 4px 14px #b784201e; transition:transform .13s; }
+    .adm-submit-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 22px; height:40px; border:none; border-radius:8px; background:linear-gradient(135deg,#f07836,#dc6224); color:#211807; cursor:pointer; font:inherit; font-size:12px; font-weight:700; box-shadow:0 4px 14px #b784201e; transition:transform .13s; }
     .adm-submit-btn:hover { transform:translateY(-1px); }
     .adm-table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--white); }
     table.adm-table { width:100%; border-collapse:collapse; font-size:12px; }
@@ -149,7 +149,7 @@
     .adm-price-cell { color:var(--gold-dark); font-family:"Playfair Display",serif; font-size:14px; font-weight:700; white-space:nowrap; }
     .adm-cat-badge { display:inline-block; padding:3px 9px; border-radius:12px; background:var(--soft); color:var(--muted); font-size:9px; font-weight:600; white-space:nowrap; }
     .adm-source-badge { display:inline-block; padding:3px 8px; border-radius:10px; font-size:9px; font-weight:700; }
-    .adm-source-badge.admin { background:#e9b63b22; color:var(--gold-dark); }
+    .adm-source-badge.admin { background:#f0783622; color:var(--gold-dark); }
     .adm-source-badge.catalog { background:var(--soft); color:var(--muted); }
     .adm-action-row { display:flex; gap:6px; }
     .adm-edit-btn { padding:5px 10px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--muted); cursor:pointer; font:inherit; font-size:10px; transition:color .13s,border-color .13s; }
@@ -187,6 +187,7 @@
   </script>
 </head>
 <body>
+  <script src="/ui-icons.js"></script>
 
   <button class="adm-theme-btn" id="themeBtn" aria-label="Toggle theme">☀</button>
 
@@ -285,6 +286,10 @@
           <button class="adm-nav-item" data-page="products"><span class="adm-nav-icon">◇</span> Товары</button>
           <button class="adm-nav-item" data-page="orders"><span class="adm-nav-icon">▤</span> Заказы</button>
           <button class="adm-nav-item" data-page="bookings"><span class="adm-nav-icon">◷</span> Брондор</button>
+          <button class="adm-nav-item" data-page="customers"><span class="adm-nav-icon">♙</span> Клиенты</button>
+          <button class="adm-nav-item" data-page="categories"><span class="adm-nav-icon">▦</span> Категории</button>          <button class="adm-nav-item" data-page="reviews"><span class="adm-nav-icon">✦</span> Отзывы</button>
+          <button class="adm-nav-item" data-page="notifications"><span class="adm-nav-icon">●</span> Уведомления</button>
+          <button class="adm-nav-item" data-page="settings"><span class="adm-nav-icon">⚙</span> Настройки</button>
         </div>
       </nav>
       <div class="adm-content">
@@ -352,7 +357,16 @@
             </table>
           </div>
         </div>
-      </div>
+        <div class="adm-page" id="page-customers">
+          <div class="adm-page-heading"><div><h1 id="customersHeading">Клиенты</h1><p>Покупатели из заказов и бронирований</p></div></div>
+          <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Имя</th><th>Телефон</th><th>Заказы</th><th>Бронирования</th></tr></thead><tbody id="customersTableBody"></tbody></table></div>
+        </div>
+        <div class="adm-page" id="page-categories">
+          <div class="adm-page-heading"><div><h1 id="categoriesHeading">Категории</h1><p>Количество товаров в каждой категории</p></div></div>
+          <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Категория</th><th>Товаров</th></tr></thead><tbody id="categoriesTableBody"></tbody></table></div>
+                <div class="adm-page" id="page-reviews"><div class="adm-page-heading"><div><h1 id="reviewsHeading">Отзывы</h1><p>Отзывы покупателей о товарах</p></div></div><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Товар</th><th>Покупатель</th><th>Оценка</th><th>Отзыв</th><th>Дата</th></tr></thead><tbody id="reviewsTableBody"></tbody></table></div></div>
+        <div class="adm-page" id="page-notifications"><div class="adm-page-heading"><div><h1 id="notificationsHeading">Уведомления</h1><p>Новые события в магазине</p></div></div><div class="adm-stats" id="notificationsStats"></div><div class="adm-card"><h3>Последние заказы</h3><div id="notificationsRecent"></div></div></div>
+        <div class="adm-page" id="page-settings"><div class="adm-page-heading"><div><h1 id="settingsHeading">Настройки</h1><p>Язык и оформление админ-панели</p></div></div><div class="adm-card" style="max-width:520px"><div class="adm-form-grid"><label class="adm-label">Язык интерфейса<select id="settingsLanguage"><option value="ru">Русский</option><option value="ky">Кыргызча</option><option value="en">English</option></select></label><div class="adm-label">Тема оформления<div style="margin-top:8px"><button class="adm-submit-btn" id="settingsThemeBtn" type="button">Переключить тему</button></div></div></div></div></div>        </div>
     </div>
   </div>
 
@@ -361,6 +375,9 @@
     const API = "/api/admin";
     const AUTH_KEY = "autoneed-admin-auth";
     const adminCopy={ky:{back:"← Дүкөнгө",logout:"Чыгуу",dashboard:"Башкаруу панели",dashboardDesc:"Дүкөндүн жалпы абалы",products:"Товарлар",orders:"Заказдар",bookings:"Брондор",ordersDynamics:"Заказдардын динамикасы",last7Orders:"Акыркы 7 күндөгү заказдар",productTypes:"Товарлардын түрү",byCategory:"Категория боюнча бөлүштүрүү",recentProducts:"Акыркы кошулган товарлар",productManage:"Каталогду башкаруу",newProduct:"Жаңы товар кошуу",theme:"Теманы өзгөртүү"},ru:{back:"← В магазин",logout:"Выйти",dashboard:"Панель управления",dashboardDesc:"Общее состояние магазина",products:"Товары",orders:"Заказы",bookings:"Бронирования",ordersDynamics:"Динамика заказов",last7Orders:"Заказы за последние 7 дней",productTypes:"Категории товаров",byCategory:"Распределение по категориям",recentProducts:"Недавно добавленные товары",productManage:"Управление каталогом",newProduct:"Добавить товар",theme:"Изменить тему"},en:{back:"← Back to store",logout:"Log out",dashboard:"Dashboard",dashboardDesc:"Store overview",products:"Products",orders:"Orders",bookings:"Bookings",ordersDynamics:"Order activity",last7Orders:"Orders in the last 7 days",productTypes:"Product categories",byCategory:"Distribution by category",recentProducts:"Recently added products",productManage:"Catalog management",newProduct:"Add product",theme:"Toggle theme"}};
+    adminCopy.ru.customers="Клиенты"; adminCopy.ru.categories="Категории"; adminCopy.ru.reviews="Отзывы"; adminCopy.ru.notifications="Уведомления"; adminCopy.ru.settings="Настройки";
+    adminCopy.ky.customers="Кардарлар"; adminCopy.ky.categories="Категориялар"; adminCopy.ky.reviews="Пикирлер"; adminCopy.ky.notifications="Билдирмелер"; adminCopy.ky.settings="Жөндөөлөр";
+    adminCopy.en.customers="Customers"; adminCopy.en.categories="Categories"; adminCopy.en.reviews="Reviews"; adminCopy.en.notifications="Notifications"; adminCopy.en.settings="Settings";
     function applyAdminLanguage(lang=localStorage.getItem("autoneed-language")||"ru"){
       const selected=adminCopy[lang]?lang:"ru",t=adminCopy[selected];localStorage.setItem("autoneed-language",selected);document.documentElement.lang=selected;
       document.getElementById("adminLanguage").value=selected;
@@ -368,7 +385,7 @@
       document.getElementById("logoutBtn").textContent=t.logout;
       document.querySelectorAll("#view-dashboard .adm-nav-item[data-page]").forEach(btn=>{const icon=btn.querySelector(".adm-nav-icon").outerHTML;btn.innerHTML=icon+`<span>${t[btn.dataset.page]||btn.dataset.page}</span>`;});
       const set=(selector,value)=>{const el=document.querySelector(`#view-dashboard ${selector}`);if(el)el.textContent=value;};
-      set("#page-dashboard .adm-page-heading h1",t.dashboard);set("#page-dashboard .adm-page-heading p",t.dashboardDesc);set("#page-dashboard .adm-chart-card:first-child h3",t.ordersDynamics);set("#page-dashboard .adm-chart-card:first-child p",t.last7Orders);set("#page-dashboard .adm-chart-card:last-child h3",t.productTypes);set("#page-dashboard .adm-chart-card:last-child p",t.byCategory);set("#page-dashboard .adm-card h3",t.recentProducts);set("#page-products .adm-page-heading h1",t.products);set("#page-products .adm-page-heading p",t.productManage);set("#formTitle",t.newProduct);set("#page-orders .adm-page-heading h1",t.orders);set("#page-bookings .adm-page-heading h1",t.bookings);
+      set("#page-dashboard .adm-page-heading h1",t.dashboard);set("#page-dashboard .adm-page-heading p",t.dashboardDesc);set("#page-dashboard .adm-chart-card:first-child h3",t.ordersDynamics);set("#page-dashboard .adm-chart-card:first-child p",t.last7Orders);set("#page-dashboard .adm-chart-card:last-child h3",t.productTypes);set("#page-dashboard .adm-chart-card:last-child p",t.byCategory);set("#page-dashboard .adm-card h3",t.recentProducts);set("#page-products .adm-page-heading h1",t.products);set("#page-products .adm-page-heading p",t.productManage);set("#formTitle",t.newProduct);set("#page-orders .adm-page-heading h1",t.orders);set("#page-bookings .adm-page-heading h1",t.bookings);set("#customersHeading",t.customers);set("#categoriesHeading",t.categories);set("#reviewsHeading",t.reviews);set("#notificationsHeading",t.notifications);set("#settingsHeading",t.settings);document.getElementById("settingsLanguage").value=selected;
       dashboardThemeBtn.setAttribute("aria-label",t.theme);window.AdminI18n?.apply(selected);renderDashboard();
     }
 
@@ -413,7 +430,7 @@
     }
 
     // ── Init ──
-    if (sessionStorage.getItem(AUTH_KEY) === "1") {
+    if (sessionStorage.getItem(AUTH_KEY) && sessionStorage.getItem(AUTH_KEY) !== "1") {
       showView("view-dashboard");
     } else {
       showView("view-login");
@@ -460,6 +477,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, password }),
+          signal: AbortSignal.timeout(15_000),
         });
         const data = await res.json();
 
@@ -504,6 +522,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ code }),
+          signal: AbortSignal.timeout(15_000),
         });
         const data = await res.json();
 
@@ -514,7 +533,7 @@
           document.getElementById("otpInput").focus();
         } else {
           clearInterval(_timerInterval);
-          sessionStorage.setItem(AUTH_KEY, "1");
+          sessionStorage.setItem(AUTH_KEY, data.token);
           // Өзүнчө dashboard бетке redirect
           window.location.href = "/admin-dashboard.html";
         }
@@ -538,6 +557,8 @@
 
     // ── Logout ──
     document.getElementById("logoutBtn").addEventListener("click", () => {
+      const token=sessionStorage.getItem(AUTH_KEY);
+      if(token&&token!=="1")fetch(`${API}/logout`,{method:"POST",headers:{Authorization:`Bearer ${token}`}}).catch(()=>{});
       sessionStorage.removeItem(AUTH_KEY);
       clearInterval(_timerInterval);
       showView("view-login");
@@ -558,13 +579,27 @@
         if (btn.dataset.page === "products")  renderProductsTable();
         if (btn.dataset.page === "orders")    renderOrders();
         if (btn.dataset.page === "bookings")  renderBookings();
+        if (btn.dataset.page === "customers") renderCustomers();
+        if (btn.dataset.page === "categories") renderCategories();
+        if (btn.dataset.page === "reviews") renderReviews();
+        if (btn.dataset.page === "notifications") renderNotifications();
       });
     });
 
-    function initDashboard() { renderDashboard(); renderProductsTable(); renderOrders(); renderBookings(); applyAdminLanguage(); }
+    function initDashboard() { renderDashboard(); renderProductsTable(); renderOrders(); renderBookings(); renderCustomers(); renderCategories(); renderReviews(); renderNotifications(); applyAdminLanguage(); }
 
     // ── Helpers ──
     const LS  = { get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}}, put:(k,v)=>localStorage.setItem(k,JSON.stringify(v)) };
+    async function loadAdminOrders(){
+      const token=sessionStorage.getItem(AUTH_KEY);
+      if(!token||token==="1")return LS.get("autoneed-orders",[]);
+      try{
+        const response=await fetch("/api/admin/orders",{headers:{Authorization:`Bearer ${token}`}});
+        if(response.status===401){sessionStorage.removeItem(AUTH_KEY);window.location.replace("/admin/index.html");return [];}
+        const data=await response.json();
+        return response.ok&&Array.isArray(data.orders)?data.orders:LS.get("autoneed-orders",[]);
+      }catch{return LS.get("autoneed-orders",[]);}
+    }
     const money = n => `${new Intl.NumberFormat("ru-RU").format(n)} сом`;
     const esc   = s => String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     const CAT   = {brakes:"Тормоз системасы",electrical:"Электрика",consumables:"Расходники",suspension:"Подвеска",engine:"Кыймылдаткыч"};
@@ -583,9 +618,9 @@
     const saveAP = () => LS.put("autoneed-admin-products", adminProducts);
     function showToast(msg){ const el=document.createElement("div"); el.className="adm-toast"; el.textContent=msg; document.body.append(el); setTimeout(()=>el.remove(),2800); }
 
-    function renderDashboard(){
-      const savedOrders=LS.get("autoneed-orders",[]), savedBookings=LS.get("autoneed-bookings",[]);
-      const orders=Array.isArray(savedOrders)?savedOrders:[], bk=(Array.isArray(savedBookings)?savedBookings:[]).filter(b=>b&&Number(b.until)>Date.now());
+    async function renderDashboard(){
+      const [orders]=await Promise.all([loadAdminOrders()]);
+      const savedBookings=LS.get("autoneed-bookings",[]), bk=(Array.isArray(savedBookings)?savedBookings:[]).filter(b=>b&&Number(b.until)>Date.now());
       document.getElementById("statsGrid").innerHTML=[{label:"Каталогдогу товарлар",val:8+adminProducts.length,icon:"◇"},{label:"Админ кошкон",val:adminProducts.length,icon:"✦"},{label:"Активдүү брондор",val:bk.length,icon:"◷"},{label:"Заказдар",val:orders.length,icon:"▤"}].map(s=>`<div class="adm-stat-card"><div class="adm-stat-label">${s.label}</div><strong class="adm-stat-val">${s.val}</strong><span class="adm-stat-icon">${s.icon}</span></div>`).join("");
       renderAnalytics(orders);
       const r=[...adminProducts].reverse().slice(0,5);
@@ -597,7 +632,7 @@
       const max=Math.max(4,...counts),x0=34,x1=520,y0=18,y1=164,w=x1-x0,h=y1-y0,points=counts.map((n,i)=>`${(x0+w*i/6).toFixed(1)},${(y1-n/max*h).toFixed(1)}`);
       document.getElementById("ordersWeekTotal").textContent=counts.reduce((a,b)=>a+b,0);
       document.getElementById("ordersChart").innerHTML=`<svg class="adm-chart-svg" viewBox="0 0 540 202" role="img" aria-label="Заказдар, акыркы жети күн">${[0,.5,1].map(t=>{const y=y1-h*t;return `<line class="adm-chart-grid" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/><text class="adm-chart-label" x="4" y="${y+3}">${Math.round(max*t)}</text>`;}).join("")}<polyline points="${points.join(" ")}" fill="none" stroke="var(--gold-dark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${days.map((d,i)=>`<text class="adm-chart-label" text-anchor="middle" x="${x0+w*i/6}" y="190">${d.toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"})}</text>`).join("")}</svg>`;
-      const products=[...BASE,...adminProducts],categories=[{key:"brakes",label:"Тормоз системасы",color:"#dca323"},{key:"electrical",label:"Электрика",color:"#7787aa"},{key:"consumables",label:"Расходниктер",color:"#8b9b61"},{key:"suspension",label:"Подвеска",color:"#d17957"},{key:"engine",label:"Кыймылдаткыч",color:"#a98ab5"}].map(c=>({...c,value:products.filter(p=>p.category===c.key).length}));
+      const products=[...BASE,...adminProducts],categories=[{key:"brakes",label:"Тормоз системасы",color:"#dc6224"},{key:"electrical",label:"Электрика",color:"#7787aa"},{key:"consumables",label:"Расходниктер",color:"#8b9b61"},{key:"suspension",label:"Подвеска",color:"#d17957"},{key:"engine",label:"Кыймылдаткыч",color:"#a98ab5"}].map(c=>({...c,value:products.filter(p=>p.category===c.key).length}));
       const total=categories.reduce((a,c)=>a+c.value,0)||1,circ=2*Math.PI*43;let offset=0;
       document.getElementById("categoryChart").innerHTML=`<circle class="adm-donut-track" cx="60" cy="60" r="43"/>${categories.filter(c=>c.value).map(c=>{const length=c.value/total*circ,s=`<circle class="adm-donut-segment" cx="60" cy="60" r="43" stroke="${c.color}" stroke-dasharray="${Math.max(0,length-3)} ${circ-length+3}" stroke-dashoffset="${-offset}"/>`;offset+=length;return s;}).join("")}<text x="60" y="57" text-anchor="middle" fill="var(--ink)" style="font:700 19px 'Playfair Display',serif;transform:rotate(90deg);transform-origin:60px 60px">${products.length}</text>`;
       document.getElementById("categoryLegend").innerHTML=categories.filter(c=>c.value).map(c=>`<div class="adm-legend-item"><span class="adm-legend-dot" style="background:${c.color}"></span>${c.label}<strong>${c.value}</strong></div>`).join("");
@@ -622,9 +657,14 @@
     function enterEditMode(p){if(!p)return;document.getElementById("editId").value=p.id;document.getElementById("fName").value=p.name;document.getElementById("fSku").value=p.sku;document.getElementById("fCategory").value=p.category;document.getElementById("fPrice").value=p.price;document.getElementById("fCompat").value=p.compatibility||"";document.getElementById("fImage").value=p.image||"";document.getElementById("fDesc").value=p.description||"";document.getElementById("formTitle").textContent="Товарды оңдоо";document.getElementById("submitBtn").textContent="Сактоо";document.getElementById("cancelEditBtn").style.display="";}
     function cancelEditMode(){document.getElementById("editId").value="";document.getElementById("productForm").reset();document.getElementById("formTitle").textContent="Жаңы товар кошуу";document.getElementById("submitBtn").innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Товар кошуу`;document.getElementById("cancelEditBtn").style.display="none";}
     document.getElementById("cancelEditBtn").addEventListener("click",cancelEditMode);
-    function renderOrders(){const saved=LS.get("autoneed-orders",[]),o=Array.isArray(saved)?saved:[];document.getElementById("ordersTableBody").innerHTML=o.length?[...o].reverse().map(r=>`<tr><td style="font-weight:700">#${esc(r.number)}</td><td><div style="font-weight:600">${esc(r.name)}</div><div style="color:var(--muted);font-size:10px">${esc(r.phone||"")}</div></td><td style="color:var(--muted);font-size:11px">${(Array.isArray(r.items)?r.items:[]).map(i=>esc(`${i.name||i.id} ×${i.qty}`)).join(", ")}</td><td class="adm-price-cell">${money(r.total)}</td><td style="color:var(--muted);font-size:10px">${r.created?new Date(r.created).toLocaleDateString("ru-RU"):"—"}</td></tr>`).join(""):`<tr><td colspan="5"><div class="adm-empty">Заказдар жок</div></td></tr>`;}
+    async function renderOrders(){const o=await loadAdminOrders();document.getElementById("ordersTableBody").innerHTML=o.length?[...o].reverse().map(r=>`<tr><td style="font-weight:700">#${esc(r.number)}</td><td><div style="font-weight:600">${esc(r.name)}</div><div style="color:var(--muted);font-size:10px">${esc(r.phone||"")}</div></td><td style="color:var(--muted);font-size:11px">${(Array.isArray(r.items)?r.items:[]).map(i=>esc(`${i.name||i.id} ×${i.qty}`)).join(", ")}</td><td class="adm-price-cell">${money(r.total)}</td><td style="color:var(--muted);font-size:10px">${r.created?new Date(r.created).toLocaleDateString("ru-RU"):"—"}</td></tr>`).join(""):`<tr><td colspan="5"><div class="adm-empty">Заказдар жок</div></td></tr>`;}
+    async function renderCustomers(){const orders=await loadAdminOrders(),bookings=LS.get("autoneed-bookings",[]),people=new Map();for(const [rows,type] of [[orders,"orders"],[Array.isArray(bookings)?bookings:[],"bookings"]])for(const row of rows||[]){const phone=String(row.phone||"").trim(),name=String(row.name||"—").trim(),key=phone||name;if(!key)continue;const person=people.get(key)||{name,phone,orders:0,bookings:0};person[type]++;people.set(key,person);}const tbody=document.getElementById("customersTableBody");tbody.innerHTML=people.size?[...people.values()].map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.phone||"—")}</td><td>${p.orders}</td><td>${p.bookings}</td></tr>`).join(""):`<tr><td colspan="4"><div class="adm-empty">Пока нет клиентов</div></td></tr>`;}
+    function renderCategories(){const products=[...BASE,...adminProducts],labels={brakes:"Тормозная система",electrical:"Электрика",consumables:"Расходные материалы",suspension:"Подвеска",engine:"Двигатель"};document.getElementById("categoriesTableBody").innerHTML=Object.entries(labels).map(([key,label])=>`<tr><td>${label}</td><td>${products.filter(p=>p.category===key).length}</td></tr>`).join("");}
+    function renderReviews(){const reviews=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key?.startsWith("autoneed-reviews-"))continue;try{const productId=key.slice("autoneed-reviews-".length);for(const r of JSON.parse(localStorage.getItem(key)||"[]")){reviews.push({...r,productId});}}catch{}}const rows=reviews.sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));document.getElementById("reviewsTableBody").innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.productName||r.productId)}</td><td>${esc(r.name||r.email||"—")}</td><td>${"★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))}</td><td>${esc(r.text||"")}</td><td>${r.createdAt?new Date(r.createdAt).toLocaleDateString("ru-RU"):"—"}</td></tr>`).join(""):`<tr><td colspan="5"><div class="adm-empty">Пока нет отзывов</div></td></tr>`;}
+    async function renderNotifications(){const orders=await loadAdminOrders(),bookings=LS.get("autoneed-bookings",[]),rows=Array.isArray(bookings)?bookings:[];document.getElementById("notificationsStats").innerHTML=[{label:"Всего заказов",value:orders.length,icon:"▤"},{label:"Всего бронирований",value:rows.length,icon:"◷"},{label:"Активных бронирований",value:rows.filter(b=>Number(b.until)>Date.now()).length,icon:"●"}].map(x=>`<div class="adm-stat-card"><div class="adm-stat-label">${x.label}</div><strong class="adm-stat-val">${x.value}</strong><span class="adm-stat-icon">${x.icon}</span></div>`).join("");document.getElementById("notificationsRecent").innerHTML=orders.length?[...orders].reverse().slice(0,5).map(o=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><strong>#${esc(o.number||"—")} · ${esc(o.name||"—")}</strong><div style="color:var(--muted);font-size:11px">${esc(o.phone||"")} · ${o.created?new Date(o.created).toLocaleDateString("ru-RU"):""}</div></div>`).join(""):`<div class="adm-empty">Новых заказов пока нет</div>`;}
     function renderBookings(){const saved=LS.get("autoneed-bookings",[]),bk=Array.isArray(saved)?saved:[];document.getElementById("bookingsTableBody").innerHTML=bk.length?[...bk].reverse().map(b=>{const active=Number(b.until)>Date.now();return`<tr><td style="font-weight:600">${esc(b.name||b.id)}</td><td>${esc(b.phone||"—")}</td><td style="color:var(--muted);font-size:10px">${isNaN(b.until)?"—":new Date(Number(b.until)).toLocaleString("ru-RU")}</td><td><span style="padding:3px 10px;border-radius:12px;font-size:9px;font-weight:700;background:${active?"#e9f3e0":"var(--soft)"};color:${active?"#668043":"var(--muted)"}">${active?"АКТИВДҮҮ":"АЯКТАДЫ"}</span></td></tr>`;}).join(""):`<tr><td colspan="4"><div class="adm-empty">Брондор жок</div></td></tr>`;}
-    if(sessionStorage.getItem(AUTH_KEY)==="1") initDashboard();
+    document.getElementById("settingsLanguage").addEventListener("change",event=>{document.getElementById("adminLanguage").value=event.target.value;applyAdminLanguage(event.target.value);});
+    document.getElementById("settingsThemeBtn").addEventListener("click",()=>dashboardThemeBtn.click());    if(sessionStorage.getItem(AUTH_KEY)==="1") initDashboard();
   </script>
 </body>
 </html>

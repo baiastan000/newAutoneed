@@ -15,12 +15,20 @@ export function Icon({name,size=20}){
     headset:<><path d="M3 12a9 9 0 0 1 18 0"/><path d="M3 12v5a2 2 0 0 0 2 2h2v-7H5a2 2 0 0 0-2 2Zm18 0v5a2 2 0 0 1-2 2h-2v-7h2a2 2 0 0 1 2 2Z"/></>,
     gem:<><path d="m3 9 4-6h10l4 6-9 12L3 9Z"/><path d="M3 9h18M7 3l5 18 5-18M7 3l-4 6m14-6 4 6"/></>,
     cycle:<><path d="M3 12a9 9 0 0 1 15-6l2 2"/><path d="M20 3v5h-5M21 12a9 9 0 0 1-15 6l-2-2"/><path d="M4 21v-5h5"/></>,
+    orders:<><path d="M7 3h10l3 3v15H4V3h3Z"/><path d="M8 10h8M8 14h8M8 18h5"/></>,
+    bookings:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-9 4v3l2 1"/></>,
+    reviews:<path d="m12 3 2.7 5.6 6.2.9-4.5 4.4 1.1 6.2-5.5-2.9-5.5 2.9 1.1-6.2-4.5-4.4 6.2-.9L12 3Z"/>,
+    person:<><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c.5-3.5 2.8-5.3 6.5-5.3s6 1.8 6.5 5.3"/></>,
+    address:<><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
+    bell:<><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></>,
+    logout:<><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></>,
+    star:<path d="m12 3 2.7 5.6 6.2.9-4.5 4.4 1.1 6.2-5.5-2.9-5.5 2.9 1.1-6.2-4.5-4.4 6.2-.9L12 3Z"/>,
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
 export function Stars({value,onChange}){
-  return <div className="review-stars">{[1,2,3,4,5].map(s=><button key={s} type="button" className={s<=value?"selected":""} onClick={()=>onChange(s)}>★</button>)}</div>;
+  return <div className="review-stars">{[1,2,3,4,5].map(s=><button key={s} type="button" className={s<=value?"selected":""} onClick={()=>onChange(s)} aria-label={`${s} stars`}><Icon name="star" size={18}/></button>)}</div>;
 }
 
 export function ProductCard({product,lang,t,money,wished,onWish,onAdd,onReserve,onOpen,index}){
@@ -41,7 +49,7 @@ export function ProductCard({product,lang,t,money,wished,onWish,onAdd,onReserve,
       </div>
       <div className="product-info">
         <h3 className="product-title">{name}</h3>
-        <div className="product-rating"><span className="stars">★</span><strong>{score.toFixed(1)}</strong><span className="rating-count">({count})</span></div>
+        <div className="product-rating"><span className="stars"><Icon name="star" size={12}/></span><strong>{score.toFixed(1)}</strong><span className="rating-count">({count})</span></div>
         <div className="product-meta">
           <span className="product-price">{money(product.price)}</span>
           <span className={`stock ${product.inStock===false?"out":""}`}>{product.inStock===false?t("outStock"):t("inStock")}</span>

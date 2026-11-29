@@ -8,7 +8,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-dotenv.config();
+const backendDir = dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: resolve(backendDir, ".env") });
 
 const app  = express();
 const PORT = process.env.PORT || 3001;
@@ -19,8 +20,10 @@ app.use(express.json());
 
 // OTP store: chatId → { code, expiry }
 const otpStore = new Map();
+const adminSessions = new Map();
 const scrypt = promisify(scryptCallback);
-const dataFile = resolve(dirname(fileURLToPath(import.meta.url)), "data", "users.json");
+const dataFile = resolve(backendDir, "data", "users.json");
+const ordersFile = resolve(backendDir, "data", "orders.json");
 const emailCodes = new Map();
 const passwordResetTokens = new Map();
 const resetSendTimes = new Map();
@@ -30,9 +33,28 @@ let users = [];
 try { users = JSON.parse(await readFile(dataFile, "utf8")); } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
+let orders = [];
+try { orders = JSON.parse(await readFile(ordersFile, "utf8")); } catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
+if (!Array.isArray(orders)) orders = [];
 
 async function saveUsers() {
   await writeFile(dataFile, JSON.stringify(users, null, 2), { mode: 0o600 });
+}
+
+async function saveOrders() {
+  await writeFile(ordersFile, JSON.stringify(orders, null, 2), { mode: 0o600 });
+}
+
+function requireAdmin(req, res, next) {
+  const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  const expiresAt = adminSessions.get(token);
+  if (!token || !expiresAt || expiresAt <= Date.now()) {
+    if (token) adminSessions.delete(token);
+    return res.status(401).json({ ok: false, message: "Admin session expired. Sign in again." });
+  }
+  next();
 }
 
 function normalizeEmail(value) {
@@ -43,9 +65,60 @@ function validEmail(email) {
   return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+app.post("/api/orders", async (req, res) => {
+  const name = String(req.body?.name || "").trim();
+  const phone = String(req.body?.phone || "").trim();
+  const rawItems = req.body?.items;
+  if (!name || name.length > 120 || !/^[+\d()\-\s]{5,30}$/.test(phone)) {
+    return res.status(400).json({ ok: false, message: "Enter a valid name and phone number." });
+  }
+  if (!Array.isArray(rawItems) || rawItems.length < 1 || rawItems.length > 50) {
+    return res.status(400).json({ ok: false, message: "The cart is empty or too large." });
+  }
+
+  const items = [];
+  for (const item of rawItems) {
+    const id = String(item?.id || "").trim().slice(0, 80);
+    const itemName = String(item?.name || "").trim().slice(0, 200);
+    const quantity = Number(item?.qty);
+    const price = Number(item?.price);
+    if (!id || !itemName || !Number.isInteger(quantity) || quantity < 1 || quantity > 99 || !Number.isFinite(price) || price <= 0 || price > 100_000_000) {
+      return res.status(400).json({ ok: false, message: "One or more cart items are invalid." });
+    }
+    items.push({ id, name: itemName, qty: quantity, price });
+  }
+
+  const order = {
+    id: randomBytes(12).toString("hex"),
+    number: `${Date.now().toString().slice(-8)}${randomInt(100, 1000)}`,
+    name,
+    phone,
+    items,
+    total: items.reduce((sum, item) => sum + item.price * item.qty, 0),
+    created: Date.now(),
+    status: "new",
+  };
+  orders.unshift(order);
+  try {
+    await saveOrders();
+    res.status(201).json({ ok: true, order: { number: order.number, created: order.created } });
+  } catch (error) {
+    orders.shift();
+    console.error("[Orders] Could not save order:", error.message);
+    res.status(500).json({ ok: false, message: "Could not save the order. Please try again." });
+  }
+});
+
 async function hashPassword(password, salt = randomBytes(16).toString("hex")) {
   const derived = await scrypt(password, salt, 64);
   return { salt, hash: derived.toString("hex") };
+}
+
+async function verifyUserPassword(user, password) {
+  if (!user?.passwordSalt || !user?.passwordHash || !password) return false;
+  const candidate = await scrypt(password, user.passwordSalt, 64);
+  const stored = Buffer.from(user.passwordHash, "hex");
+  return candidate.length === stored.length && timingSafeEqual(candidate, stored);
 }
 
 async function sendPasswordResetEmail(email, code) {
@@ -79,7 +152,7 @@ app.post("/api/auth/register", async (req, res) => {
     const credential = await hashPassword(password);
     users.push({ email, passwordSalt: credential.salt, passwordHash: credential.hash, createdAt: Date.now() });
     await saveUsers();
-    res.status(201).json({ ok: true, user: { email } });
+    res.status(201).json({ ok: true, user: { email, name: "", phone: "" } });
   } catch (error) {
     console.error("[Auth] Registration failed:", error.message);
     res.status(500).json({ ok: false, error: "SERVER_ERROR" });
@@ -98,9 +171,92 @@ app.post("/api/auth/login", async (req, res) => {
     if (candidate.length !== stored.length || !timingSafeEqual(candidate, stored)) {
       return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS" });
     }
-    res.json({ ok: true, user: { email: user.email } });
+    res.json({ ok: true, user: { email: user.email, name: user.name || "", phone: user.phone || "" } });
   } catch (error) {
     console.error("[Auth] Login failed:", error.message);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
+
+app.post("/api/auth/profile/email", async (req, res) => {
+  const currentEmail = normalizeEmail(req.body?.currentEmail);
+  const newEmail = normalizeEmail(req.body?.newEmail);
+  const password = String(req.body?.password || "");
+  if (!validEmail(newEmail)) return res.status(400).json({ ok: false, error: "INVALID_EMAIL" });
+  if (!password) return res.status(400).json({ ok: false, error: "INVALID_CREDENTIALS" });
+
+  const userIndex = users.findIndex(user => user.email === currentEmail);
+  if (userIndex < 0 || !(await verifyUserPassword(users[userIndex], password))) {
+    return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS" });
+  }
+  if (users.some((user, index) => index !== userIndex && user.email === newEmail)) {
+    return res.status(409).json({ ok: false, error: "EMAIL_EXISTS" });
+  }
+  if (newEmail === currentEmail) return res.status(400).json({ ok: false, error: "EMAIL_UNCHANGED" });
+
+  const previousUser = users[userIndex];
+  const previousEmail = previousUser.email;
+  users[userIndex] = { ...previousUser, email: newEmail, emailUpdatedAt: Date.now() };
+  try {
+    await saveUsers();
+    emailCodes.delete(previousEmail);
+    passwordResetTokens.delete(previousEmail);
+    resetSendTimes.delete(previousEmail);
+    const updatedUser = users[userIndex];
+    res.json({ ok: true, user: { email: updatedUser.email, name: updatedUser.name || "", phone: updatedUser.phone || "" } });
+  } catch (error) {
+    users[userIndex] = previousUser;
+    console.error("[Auth] Email update failed:", error.message);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
+
+app.post("/api/auth/profile/details", async (req, res) => {
+  const email = normalizeEmail(req.body?.email);
+  const password = String(req.body?.password || "");
+  const name = String(req.body?.name || "").trim();
+  const phone = String(req.body?.phone || "").trim();
+  if (!name || name.length > 80) return res.status(400).json({ ok: false, error: "INVALID_NAME" });
+  if (phone && !/^[+\d()\-\s]{5,32}$/.test(phone)) return res.status(400).json({ ok: false, error: "INVALID_PHONE" });
+
+  const userIndex = users.findIndex(user => user.email === email);
+  if (userIndex < 0 || !(await verifyUserPassword(users[userIndex], password))) {
+    return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS" });
+  }
+  const previousUser = users[userIndex];
+  users[userIndex] = { ...previousUser, name, phone, profileUpdatedAt: Date.now() };
+  try {
+    await saveUsers();
+    res.json({ ok: true, user: { email, name, phone } });
+  } catch (error) {
+    users[userIndex] = previousUser;
+    console.error("[Auth] Profile details update failed:", error.message);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
+
+app.post("/api/auth/profile/password", async (req, res) => {
+  const email = normalizeEmail(req.body?.email);
+  const currentPassword = String(req.body?.currentPassword || "");
+  const newPassword = String(req.body?.newPassword || "");
+  if (newPassword.length < 8 || newPassword.length > 128) {
+    return res.status(400).json({ ok: false, error: "INVALID_PASSWORD" });
+  }
+
+  const userIndex = users.findIndex(user => user.email === email);
+  if (userIndex < 0 || !(await verifyUserPassword(users[userIndex], currentPassword))) {
+    return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS" });
+  }
+  const previousUser = users[userIndex];
+  try {
+    const credential = await hashPassword(newPassword);
+    users[userIndex] = { ...previousUser, passwordSalt: credential.salt, passwordHash: credential.hash, passwordUpdatedAt: Date.now() };
+    await saveUsers();
+    passwordResetTokens.delete(email);
+    res.json({ ok: true });
+  } catch (error) {
+    users[userIndex] = previousUser;
+    console.error("[Auth] Password update failed:", error.message);
     res.status(500).json({ ok: false, error: "SERVER_ERROR" });
   }
 });
@@ -185,25 +341,30 @@ async function sendTelegram(chatId, text) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token || token === "YOUR_BOT_TOKEN") {
     console.warn("[Telegram] Token орнотулган эмес!");
-    return false;
+    return { ok: false, description: "Telegram bot token is not configured" };
   }
+  if (!chatId) return { ok: false, description: "Telegram chat ID is not configured" };
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }),
+      signal: AbortSignal.timeout(10_000),
     });
     const data = await res.json();
-    if (!data.ok) { console.error("[Telegram] Error:", data); return false; }
-    return true;
+    if (!data.ok) {
+      console.error("[Telegram] Error:", { code: data.error_code, description: data.description });
+      return { ok: false, description: data.description || "Telegram rejected the message" };
+    }
+    return { ok: true };
   } catch (err) {
     console.error("[Telegram] Fetch error:", err.message);
-    return false;
+    return { ok: false, description: "Telegram API could not be reached" };
   }
 }
 
 function generateOTP() {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(randomInt(100000, 1_000_000));
 }
 
 // ══════════════════════════════════════════════════════
@@ -212,16 +373,22 @@ function generateOTP() {
 //  Текшерет → OTP жасайт → Telegram'га жөнөтөт
 // ══════════════════════════════════════════════════════
 app.post("/api/admin/login", async (req, res) => {
-  const { email, password } = req.body || {};
+  const email = String(req.body?.email || "").trim();
+  const password = String(req.body?.password || "");
 
-  const correctEmail    = process.env.ADMIN_EMAIL    || "admin@gmail.com";
-  const correctPassword = process.env.ADMIN_PASSWORD || "admin123";
+  // Support the documented legacy ADMIN_LOGIN key as well as ADMIN_EMAIL.
+  const correctEmail    = process.env.ADMIN_EMAIL || process.env.ADMIN_LOGIN;
+  const correctPassword = process.env.ADMIN_PASSWORD;
+
+  if (!correctEmail || !correctPassword) {
+    return res.status(503).json({ ok: false, message: "Admin login is not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD in backend/.env." });
+  }
 
   if (!email || !password) {
     return res.status(400).json({ ok: false, message: "Email жана пароль жөнөтүңүз." });
   }
 
-  if (email.toLowerCase() !== correctEmail.toLowerCase() || password !== correctPassword) {
+  if (email.toLowerCase() !== correctEmail.trim().toLowerCase() || password !== correctPassword) {
     return res.status(401).json({ ok: false, message: "Email же сырсөз туура эмес." });
   }
 
@@ -229,7 +396,8 @@ app.post("/api/admin/login", async (req, res) => {
   const expiry = Date.now() + 5 * 60 * 1000; // 5 мүнөт
   const chatId = process.env.TELEGRAM_CHAT_ID;
 
-  otpStore.set(chatId, { code, expiry });
+  const otpKey = chatId || "development";
+  otpStore.set(otpKey, { code, expiry, attempts: 0 });
 
   const message =
     `🔐 <b>Auto Need — Admin кириш коду</b>\n\n` +
@@ -239,13 +407,19 @@ app.post("/api/admin/login", async (req, res) => {
 
   const sent = await sendTelegram(chatId, message);
 
-  if (!sent) {
+  if (!sent.ok) {
     // Telegram орнотулмаса dev режим — код консолго чыгат
     if (!process.env.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN === "YOUR_BOT_TOKEN") {
       console.log(`\n[DEV MODE] OTP Code: ${code}\n`);
       return res.json({ ok: true, dev: true, code });
     }
-    return res.status(500).json({ ok: false, message: "Telegram'га жөнөтүүдө ката болду." });
+    const reason = String(sent.description || "");
+    const normalizedReason = reason.toLowerCase();
+    const needsStart = /can't initiate|cannot initiate|blocked by the user|chat not found/.test(normalizedReason);
+    const hint = needsStart
+      ? "Telegram'дагы ботуңузду ачып, /start жөнөтүңүз. Бот бөгөттөлбөгөнүн текшериңиз."
+      : `Telegram катасы: ${reason}`;
+    return res.status(502).json({ ok: false, message: hint });
   }
 
   res.json({ ok: true, message: "Код Telegram'га жөнөтүлдү." });
@@ -257,23 +431,41 @@ app.post("/api/admin/login", async (req, res) => {
 //  OTP ырастоо
 // ══════════════════════════════════════════════════════
 app.post("/api/admin/verify", (req, res) => {
-  const { code }  = req.body || {};
+  const code = String(req.body?.code || "").trim();
   const chatId    = process.env.TELEGRAM_CHAT_ID;
-  const stored    = otpStore.get(chatId);
+  const otpKey = chatId || "development";
+  const stored    = otpStore.get(otpKey);
 
   if (!stored) {
     return res.status(400).json({ ok: false, message: "Алгач кириш суроосун жөнөтүңүз." });
   }
   if (Date.now() > stored.expiry) {
-    otpStore.delete(chatId);
+    otpStore.delete(otpKey);
     return res.status(400).json({ ok: false, message: "Код мөөнөтү өттү. Кайра кириңиз." });
   }
-  if (String(code).trim() !== stored.code) {
+  if (stored.attempts >= 5) {
+    otpStore.delete(otpKey);
+    return res.status(429).json({ ok: false, message: "Кодду кайра суратыңыз." });
+  }
+  if (code !== stored.code) {
+    stored.attempts += 1;
     return res.status(401).json({ ok: false, message: "Код туура эмес. Дагы аракет кылыңыз." });
   }
 
-  otpStore.delete(chatId);
-  res.json({ ok: true, message: "Ырасталды. Кириш ачылды." });
+  otpStore.delete(otpKey);
+  const sessionToken = randomBytes(32).toString("hex");
+  adminSessions.set(sessionToken, Date.now() + 8 * 60 * 60 * 1000);
+  res.json({ ok: true, token: sessionToken });
+});
+
+app.get("/api/admin/orders", requireAdmin, (req, res) => {
+  res.json({ ok: true, orders });
+});
+
+app.post("/api/admin/logout", requireAdmin, (req, res) => {
+  const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  adminSessions.delete(token);
+  res.json({ ok: true });
 });
 
 // ── Health ──

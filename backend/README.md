@@ -9,7 +9,7 @@ Node.js + Express сервери. Telegram Bot аркылуу 2FA кодун ж�
 ```
 TELEGRAM_BOT_TOKEN=7123456789:AAH...   ← @BotFather дан
 TELEGRAM_CHAT_ID=123456789             ← getUpdates дан
-ADMIN_LOGIN=admin
+ADMIN_EMAIL=your-admin@gmail.com
 ADMIN_PASSWORD=admin123
 PORT=3001
 FRONTEND_URL=http://localhost:5173

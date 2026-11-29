@@ -53,6 +53,7 @@ export default defineConfig({
         catalog:  resolve(root, "catalog.html"),
         about:    resolve(root, "about.html"),
         contacts: resolve(root, "contacts.html"),
+        profile:  resolve(root, "profile.html"),
         admin:    resolve(root, "admin/index.html"),
         dashboard: resolve(root, "admin-dashboard.html"),
       },

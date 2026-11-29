@@ -58,10 +58,11 @@
     if (!clean) return;
     const translated = dictionary[activeLanguage]?.[clean] || (node.parentElement?.closest(translatableUi) ? clean.replace(/[\p{L}\p{N}-]+/gu, word => uiTerms[activeLanguage]?.[word] || word) : "");
     if (translated && translated !== clean) {
-      node.nodeValue = value.replace(clean, translated);
+      const nextValue = value.replace(clean, translated);
+      if (node.nodeValue !== nextValue) node.nodeValue = nextValue;
       translatedValues.set(node, translated);
     } else if (translatedValues.has(node)) {
-      node.nodeValue = value;
+      if (node.nodeValue !== value) node.nodeValue = value;
       translatedValues.delete(node);
     }
   }
