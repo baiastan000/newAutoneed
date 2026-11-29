@@ -329,7 +329,7 @@
     // ── Logout ──
     document.getElementById("logoutBtn").addEventListener("click", () => {
       const token=sessionStorage.getItem(AUTH_KEY);
-      if(token)fetch("/api/admin/logout",{method:"POST",headers:{Authorization:`Bearer ${token}`}}).catch(()=>{});
+      if(token)fetch((typeof __VITE_API_BASE__!=="undefined"&&__VITE_API_BASE__?__VITE_API_BASE__.replace(/\/$/,""):"")+"/api/admin/logout",{method:"POST",headers:{Authorization:`Bearer ${token}`}}).catch(()=>{});
       sessionStorage.removeItem(AUTH_KEY);
       window.location.href = "/admin/index.html";
     });
@@ -358,7 +358,7 @@
       const token=sessionStorage.getItem(AUTH_KEY);
       if(!token||token==="1")return LS.get("autoneed-orders",[]);
       try{
-        const response=await fetch("/api/admin/orders",{headers:{Authorization:`Bearer ${token}`}});
+        const response=await fetch((typeof __VITE_API_BASE__!=="undefined"&&__VITE_API_BASE__?__VITE_API_BASE__.replace(/\/$/,""):"")+"/api/admin/orders",{headers:{Authorization:`Bearer ${token}`}});
         if(response.status===401){sessionStorage.removeItem(AUTH_KEY);window.location.replace("/admin/index.html");return [];}
         const data=await response.json();
         return response.ok&&Array.isArray(data.orders)?data.orders:LS.get("autoneed-orders",[]);

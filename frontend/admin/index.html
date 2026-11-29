@@ -372,7 +372,10 @@
 
   <script src="/admin-i18n.js"></script>
   <script>
-    const API = "/api/admin";
+    const _apiBase = (typeof __VITE_API_BASE__ !== "undefined" && __VITE_API_BASE__)
+      ? __VITE_API_BASE__.replace(/\/$/, "")
+      : "";
+    const API = `${_apiBase}/api/admin`;
     const AUTH_KEY = "autoneed-admin-auth";
     const adminCopy={ky:{back:"← Дүкөнгө",logout:"Чыгуу",dashboard:"Башкаруу панели",dashboardDesc:"Дүкөндүн жалпы абалы",products:"Товарлар",orders:"Заказдар",bookings:"Брондор",ordersDynamics:"Заказдардын динамикасы",last7Orders:"Акыркы 7 күндөгү заказдар",productTypes:"Товарлардын түрү",byCategory:"Категория боюнча бөлүштүрүү",recentProducts:"Акыркы кошулган товарлар",productManage:"Каталогду башкаруу",newProduct:"Жаңы товар кошуу",theme:"Теманы өзгөртүү"},ru:{back:"← В магазин",logout:"Выйти",dashboard:"Панель управления",dashboardDesc:"Общее состояние магазина",products:"Товары",orders:"Заказы",bookings:"Бронирования",ordersDynamics:"Динамика заказов",last7Orders:"Заказы за последние 7 дней",productTypes:"Категории товаров",byCategory:"Распределение по категориям",recentProducts:"Недавно добавленные товары",productManage:"Управление каталогом",newProduct:"Добавить товар",theme:"Изменить тему"},en:{back:"← Back to store",logout:"Log out",dashboard:"Dashboard",dashboardDesc:"Store overview",products:"Products",orders:"Orders",bookings:"Bookings",ordersDynamics:"Order activity",last7Orders:"Orders in the last 7 days",productTypes:"Product categories",byCategory:"Distribution by category",recentProducts:"Recently added products",productManage:"Catalog management",newProduct:"Add product",theme:"Toggle theme"}};
     adminCopy.ru.customers="Клиенты"; adminCopy.ru.categories="Категории"; adminCopy.ru.reviews="Отзывы"; adminCopy.ru.notifications="Уведомления"; adminCopy.ru.settings="Настройки";
