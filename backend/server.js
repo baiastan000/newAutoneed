@@ -15,7 +15,33 @@ const app  = express();
 const PORT = process.env.PORT || 3001;
 
 // Parse request bodies and handle CORS before registering API routes.
-app.use(cors({ origin: process.env.FRONTEND_URL || "http://localhost:5173" }));
+// ── CORS ──
+// Accepts requests from:
+//   • local dev (Vite default port 5173)
+//   • any additional origin listed in FRONTEND_URL (comma-separated)
+//   • same-origin requests (no Origin header — e.g. server-to-server)
+const allowedOrigins = new Set(
+  [
+    "http://localhost:5173",
+    "http://localhost:4173",  // vite preview
+    "http://localhost:3000",
+    ...(process.env.FRONTEND_URL || "")
+      .split(",")
+      .map(s => s.trim())
+      .filter(Boolean),
+  ]
+);
+
+app.use(cors({
+  origin(origin, callback) {
+    // Allow requests with no Origin (curl, Postman, same-origin)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.has(origin)) return callback(null, true);
+    console.warn(`[CORS] Blocked origin: ${origin}`);
+    callback(new Error(`CORS: origin ${origin} is not allowed`));
+  },
+  credentials: true,
+}));
 app.use(express.json());
 
 // OTP store: chatId → { code, expiry }
