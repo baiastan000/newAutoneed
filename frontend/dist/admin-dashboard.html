@@ -9,8 +9,8 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; }
-    body { background: var(--paper); color: var(--ink); font-family: "DM Sans", sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+    html { min-height: 100%; }
+    body { height: auto; background: var(--paper); color: var(--ink); font-family: "DM Sans", sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
 
     .adm-topbar { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:14px; height:60px; padding:0 max(3%,calc((100vw - 1300px)/2)); border-bottom:1px solid var(--line); background:#f8f7f3eb; backdrop-filter:blur(14px); }
     .dark .adm-topbar { background:#11100eeb; }
@@ -36,6 +36,13 @@
     .adm-nav-item:hover { background:var(--soft); color:var(--ink); }
     .adm-nav-item.active { background:linear-gradient(135deg,#f0783622,#dc622422); color:var(--gold-dark); font-weight:700; }
     .adm-nav-icon { font-size:16px; width:20px; text-align:center; }
+    .adm-nav-group { margin:14px 12px 5px; color:var(--muted); font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+    .adm-mini-stat { display:inline-flex; margin-left:auto; min-width:22px; justify-content:center; padding:2px 6px; border-radius:10px; background:var(--soft); color:var(--muted); font-size:9px; }
+    .adm-settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .adm-settings-card { padding:18px; border:1px solid var(--line); border-radius:12px; background:var(--white); }
+    .adm-settings-card h3 { margin:0 0 8px; font:600 15px "Playfair Display",serif; }
+    .adm-settings-card p { margin:0 0 14px; color:var(--muted); font-size:11px; line-height:1.5; }
+    .adm-review-text { max-width:440px; color:var(--muted); font-size:11px; white-space:normal; }
 
     .adm-content { padding:28px 0 48px 28px; min-width:0; }
     .adm-page { display:none; }
@@ -118,6 +125,7 @@
       .adm-analytics { grid-template-columns:1fr; }
       .adm-form-grid { grid-template-columns:1fr; }
       .adm-form-grid .full { grid-column:1; }
+      .adm-settings-grid { grid-template-columns:1fr; }
     }
   </style>
   <script>
@@ -134,9 +142,10 @@
       }
     } catch(_) {}
   </script>
-  <link rel="stylesheet" crossorigin href="/assets/style-CKW4expN.css">
+  <link rel="stylesheet" crossorigin href="/assets/style-Bt3twa-F.css">
 </head>
 <body>
+  <script src="/ui-icons.js"></script>
 
   <!-- TOP BAR -->
   <header class="adm-topbar">
@@ -162,6 +171,12 @@
         <button class="adm-nav-item" data-page="products"><span class="adm-nav-icon">◇</span> Товары</button>
         <button class="adm-nav-item" data-page="orders"><span class="adm-nav-icon">▤</span> Заказы</button>
         <button class="adm-nav-item" data-page="bookings"><span class="adm-nav-icon">◷</span> Брондор</button>
+        <div class="adm-nav-group">Управление</div>
+        <button class="adm-nav-item" data-page="categories"><span class="adm-nav-icon">▦</span> Категории</button>
+        <button class="adm-nav-item" data-page="customers"><span class="adm-nav-icon">♙</span> Клиенты</button>
+        <button class="adm-nav-item" data-page="reviews"><span class="adm-nav-icon">☆</span> Отзывы</button>
+        <div class="adm-nav-group">Магазин</div>
+        <button class="adm-nav-item" data-page="settings"><span class="adm-nav-icon">⚙</span> Настройки</button>
       </div>
     </nav>
 
@@ -248,6 +263,29 @@
         </div>
       </div>
 
+      <div class="adm-page" id="page-categories">
+        <div class="adm-page-heading"><div><h1>Категории</h1><p>Распределение товаров каталога</p></div></div>
+        <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Категория</th><th>Товаров</th><th>Доля каталога</th></tr></thead><tbody id="categoriesTableBody"></tbody></table></div>
+      </div>
+
+      <div class="adm-page" id="page-customers">
+        <div class="adm-page-heading"><div><h1>Клиенты</h1><p>Контакты покупателей из заказов и бронирований</p></div></div>
+        <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Имя</th><th>Email</th><th>Телефон</th><th>Заказы</th><th>Брони</th></tr></thead><tbody id="customersTableBody"></tbody></table></div>
+      </div>
+
+      <div class="adm-page" id="page-reviews">
+        <div class="adm-page-heading"><div><h1>Отзывы</h1><p>Отзывы покупателей о товарах</p></div></div>
+        <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Товар</th><th>Оценка</th><th>Отзыв</th><th>Автор</th><th>Действие</th></tr></thead><tbody id="reviewsTableBody"></tbody></table></div>
+      </div>
+
+      <div class="adm-page" id="page-settings">
+        <div class="adm-page-heading"><div><h1>Настройки магазина</h1><p>Внешний вид панели и данные каталога</p></div></div>
+        <div class="adm-settings-grid">
+          <section class="adm-settings-card"><h3>Внешний вид</h3><p>Тема и язык сохраняются в этом браузере и используются магазином.</p><label class="adm-label">Тема<select id="settingsTheme"><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label><label class="adm-label" style="margin-top:12px">Язык<select id="settingsLanguage"><option value="ru">Русский</option><option value="ky">Кыргызча</option><option value="en">English</option></select></label></section>
+          <section class="adm-settings-card"><h3>Каталог</h3><p id="settingsCatalogSummary"></p><button class="adm-submit-btn" type="button" id="exportProductsBtn">Скачать товары CSV</button></section>
+        </div>
+      </div>
+
     </div><!-- /adm-content -->
   </div><!-- /adm-body -->
 
@@ -261,10 +299,12 @@
     };
     function applyAdminLanguage(lang=localStorage.getItem("autoneed-language")||"ru"){
       const selected=adminCopy[lang]?lang:"ru",t=adminCopy[selected];
+      const extraNames={ru:{categories:"Категории",customers:"Клиенты",reviews:"Отзывы",settings:"Настройки"},ky:{categories:"Категориялар",customers:"Кардарлар",reviews:"Пикирлер",settings:"Жөндөөлөр"},en:{categories:"Categories",customers:"Customers",reviews:"Reviews",settings:"Settings"}};
       localStorage.setItem("autoneed-language",selected);document.documentElement.lang=selected;
       document.getElementById("adminLanguage").value=selected;
       document.getElementById("backStoreBtn").textContent=t.back;document.getElementById("logoutBtn").textContent=t.logout;
-      document.querySelectorAll(".adm-nav-item[data-page]").forEach(btn=>{const icon=btn.querySelector(".adm-nav-icon").outerHTML;btn.innerHTML=icon+`<span>${t[btn.dataset.page]||btn.dataset.page}</span>`;});
+      document.querySelectorAll(".adm-nav-item[data-page]").forEach(btn=>{const icon=btn.querySelector(".adm-nav-icon").outerHTML;btn.innerHTML=icon+`<span>${extraNames[selected][btn.dataset.page]||t[btn.dataset.page]||btn.dataset.page}</span>`;});
+      document.querySelector("#page-categories h1").textContent=extraNames[selected].categories;document.querySelector("#page-customers h1").textContent=extraNames[selected].customers;document.querySelector("#page-reviews h1").textContent=extraNames[selected].reviews;document.querySelector("#page-settings h1").textContent=selected==="en"?"Store settings":selected==="ky"?"Дүкөн жөндөөлөрү":"Настройки магазина";
       const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
       set("#page-dashboard .adm-page-heading h1",t.dashboard);set("#page-dashboard .adm-page-heading p",t.dashboardDesc);
       set("#page-dashboard .adm-chart-card:first-child h3",t.ordersDynamics);set("#page-dashboard .adm-chart-card:first-child p",t.last7Orders);
@@ -305,6 +345,10 @@
         if (btn.dataset.page === "products")  renderProductsTable();
         if (btn.dataset.page === "orders")    renderOrders();
         if (btn.dataset.page === "bookings")  renderBookings();
+        if (btn.dataset.page === "categories") renderCategories();
+        if (btn.dataset.page === "customers") renderCustomers();
+        if (btn.dataset.page === "reviews") renderReviews();
+        if (btn.dataset.page === "settings") renderSettings();
       });
     });
 
@@ -452,6 +496,30 @@
         ?[...bk].reverse().map(b=>{const a=b.until>Date.now();return`<tr><td style="font-weight:600">${esc(b.name||b.id)}</td><td>${esc(b.phone||"—")}</td><td style="color:var(--muted);font-size:10px">${isNaN(b.until)?"—":new Date(Number(b.until)).toLocaleString("ru-RU")}</td><td><span style="padding:3px 10px;border-radius:12px;font-size:9px;font-weight:700;background:${a?"#e9f3e0":"var(--soft)"};color:${a?"#668043":"var(--muted)"}">${a?"АКТИВДҮҮ":"АЯКТАДЫ"}</span></td></tr>`;}).join("")
         :`<tr><td colspan="4"><div class="adm-empty">Брондор жок</div></td></tr>`;
     }
+
+    const categoryNames={brakes:"Тормозная система",electrical:"Электрика",consumables:"Расходники",suspension:"Подвеска",engine:"Двигатель"};
+    function renderCategories(){
+      const all=[...BASE,...adminProducts],total=all.length;
+      document.getElementById("categoriesTableBody").innerHTML=Object.entries(categoryNames).map(([key,label])=>{const count=all.filter(p=>p.category===key).length;return `<tr><td><strong>${label}</strong></td><td>${count}</td><td>${total?Math.round(count/total*100):0}%</td></tr>`;}).join("");
+    }
+    async function renderCustomers(){
+      const [orders]=await Promise.all([loadAdminOrders()]);const bookings=LS.get("autoneed-bookings",[]);const customers=new Map();
+      const add=(row,type)=>{const email=String(row.email||"").trim().toLowerCase(),phone=String(row.phone||"").trim(),key=email||phone;if(!key)return;const c=customers.get(key)||{name:row.name||"—",email:row.email||"—",phone:row.phone||"—",orders:0,bookings:0};if(row.name)c.name=row.name;if(email)c.email=row.email;if(phone)c.phone=row.phone;c[type]++;customers.set(key,c);};
+      orders.forEach(o=>add(o,"orders"));bookings.forEach(b=>add(b,"bookings"));
+      const rows=[...customers.values()];document.getElementById("customersTableBody").innerHTML=rows.length?rows.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.email)}</td><td>${esc(c.phone)}</td><td>${c.orders}</td><td>${c.bookings}</td></tr>`).join(""):`<tr><td colspan="5"><div class="adm-empty">Пока нет контактов покупателей</div></td></tr>`;
+    }
+    function renderReviews(){
+      const products=[...BASE,...adminProducts],rows=[];
+      for(const p of products){const reviews=LS.get(`autoneed-reviews-${p.id}`,[]);if(Array.isArray(reviews))reviews.forEach((r,index)=>rows.push({p,r,index,key:`autoneed-reviews-${p.id}`}));}
+      document.getElementById("reviewsTableBody").innerHTML=rows.length?rows.map(({p,r,index,key})=>`<tr><td>${esc(p.name)}</td><td style="color:var(--gold-dark)">${"★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))}</td><td><div class="adm-review-text">${esc(r.text)}</div></td><td>${esc(r.name||r.email||"Покупатель")}</td><td><button class="adm-del-btn" data-review-key="${key}" data-review-index="${index}">Удалить</button></td></tr>`).join(""):`<tr><td colspan="5"><div class="adm-empty">Пока нет отзывов</div></td></tr>`;
+      document.getElementById("reviewsTableBody").querySelectorAll("[data-review-key]").forEach(btn=>btn.addEventListener("click",()=>{if(!confirm("Удалить этот отзыв?"))return;const items=LS.get(btn.dataset.reviewKey,[]);items.splice(Number(btn.dataset.reviewIndex),1);LS.put(btn.dataset.reviewKey,items);renderReviews();}));
+    }
+    function renderSettings(){
+      document.getElementById("settingsTheme").value=localStorage.getItem("autoneed-theme")||"light";document.getElementById("settingsLanguage").value=localStorage.getItem("autoneed-language")||"ru";document.getElementById("settingsCatalogSummary").textContent=`В каталоге ${BASE.length+adminProducts.length} товаров, из них добавлено администратором: ${adminProducts.length}.`;
+    }
+    document.getElementById("settingsTheme").addEventListener("change",e=>{document.body.classList.toggle("dark",e.target.value==="dark");localStorage.setItem("autoneed-theme",e.target.value);syncTheme();});
+    document.getElementById("settingsLanguage").addEventListener("change",e=>{applyAdminLanguage(e.target.value);});
+    document.getElementById("exportProductsBtn").addEventListener("click",()=>{const rows=[["Название","Артикул","Категория","Цена","Совместимость"],...([...BASE,...adminProducts].map(p=>[p.name,p.sku,categoryNames[p.category]||p.category,p.price,p.compatibility||""]))];const csv="\uFEFF"+rows.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(";")).join("\r\n");const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));link.download="autoneed-products.csv";link.click();URL.revokeObjectURL(link.href);});
   </script>
 </body>
 </html>
