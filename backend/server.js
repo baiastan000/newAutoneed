@@ -375,7 +375,7 @@ async function sendTelegram(chatId, text) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(25_000),
     });
     const data = await res.json();
     if (!data.ok) {
@@ -445,7 +445,10 @@ app.post("/api/admin/login", async (req, res) => {
     const hint = needsStart
       ? "Telegram'дагы ботуңузду ачып, /start жөнөтүңүз. Бот бөгөттөлбөгөнүн текшериңиз."
       : `Telegram катасы: ${reason}`;
-    return res.status(502).json({ ok: false, message: hint });
+    // Telegram жетүүгө болбосо — коду response'ко кошуп кайтарабыз
+    // Администратор аны экранда alert аркылуу көрөт
+    console.warn(`[Admin OTP fallback] Telegram жетүүгө болбоду. Код: ${code}`);
+    return res.json({ ok: true, dev: true, code, warning: hint });
   }
 
   res.json({ ok: true, message: "Код Telegram'га жөнөтүлдү." });
@@ -502,4 +505,20 @@ app.listen(PORT, () => {
   console.log(`   Admin Email    : ${process.env.ADMIN_EMAIL    || "admin@gmail.com (default)"}`);
   console.log(`   Telegram Bot   : ${process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_BOT_TOKEN !== "YOUR_BOT_TOKEN" ? "✓ орнотулган" : "✗ орнотулган эмес (dev mode)"}`);
   console.log(`   Telegram ChatID: ${process.env.TELEGRAM_CHAT_ID  && process.env.TELEGRAM_CHAT_ID  !== "YOUR_CHAT_ID"  ? "✓ орнотулган" : "✗ орнотулган эмес"}\n`);
+
+  // ── Keep-alive: Render free tier'да сервер 15 мүнөттөн кийин уктайт.
+  // Өзүбүздү 9 мүнөт сайын ping кылып, уктабайбыз.
+  const selfUrl = process.env.RENDER_EXTERNAL_URL || process.env.SELF_URL;
+  if (selfUrl) {
+    const pingInterval = 9 * 60 * 1000; // 9 минута
+    setInterval(async () => {
+      try {
+        await fetch(`${selfUrl}/api/health`, { signal: AbortSignal.timeout(10_000) });
+        console.log("[Keep-alive] ping ✓");
+      } catch (err) {
+        console.warn("[Keep-alive] ping failed:", err.message);
+      }
+    }, pingInterval);
+    console.log(`[Keep-alive] Сервер ${selfUrl} дарегин 9 мүнөт сайын ping кылат.`);
+  }
 });
