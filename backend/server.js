@@ -27,7 +27,7 @@ const allowedOrigins = new Set(
     "http://localhost:3000",
     ...(process.env.FRONTEND_URL || "")
       .split(",")
-      .map(s => s.trim())
+      .map(s => s.trim().replace(/\/+$/, ""))
       .filter(Boolean),
   ]
 );
@@ -422,9 +422,6 @@ app.post("/api/admin/login", async (req, res) => {
   const expiry = Date.now() + 5 * 60 * 1000; // 5 мүнөт
   const chatId = process.env.TELEGRAM_CHAT_ID;
 
-  const otpKey = chatId || "development";
-  otpStore.set(otpKey, { code, expiry, attempts: 0 });
-
   const message =
     `🔐 <b>Auto Need — Admin кириш коду</b>\n\n` +
     `Код: <b>${code}</b>\n\n` +
@@ -434,46 +431,41 @@ app.post("/api/admin/login", async (req, res) => {
   const sent = await sendTelegram(chatId, message);
 
   if (!sent.ok) {
-    // Telegram орнотулмаса dev режим — код консолго чыгат
-    if (!process.env.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN === "YOUR_BOT_TOKEN") {
-      console.log(`\n[DEV MODE] OTP Code: ${code}\n`);
-      return res.json({ ok: true, dev: true, code });
-    }
     const reason = String(sent.description || "");
     const normalizedReason = reason.toLowerCase();
     const needsStart = /can't initiate|cannot initiate|blocked by the user|chat not found/.test(normalizedReason);
     const hint = needsStart
       ? "Telegram'дагы ботуңузду ачып, /start жөнөтүңүз. Бот бөгөттөлбөгөнүн текшериңиз."
       : `Telegram катасы: ${reason}`;
-    // Telegram жетүүгө болбосо — коду response'ко кошуп кайтарабыз
-    // Администратор аны экранда alert аркылуу көрөт
-    console.warn(`[Admin OTP fallback] Telegram жетүүгө болбоду. Код: ${code}`);
-    return res.json({ ok: true, dev: true, code, warning: hint });
+    const status = /not configured/i.test(reason) ? 503 : 502;
+    return res.status(status).json({ ok: false, message: hint });
   }
 
-  res.json({ ok: true, message: "Код Telegram'га жөнөтүлдү." });
+  const challengeId = randomBytes(24).toString("hex");
+  otpStore.clear();
+  otpStore.set(challengeId, { code, expiry, attempts: 0 });
+  res.json({ ok: true, challengeId, message: "Код Telegram'га жөнөтүлдү." });
 });
 
 // ══════════════════════════════════════════════════════
 //  POST /api/admin/verify
-//  Body: { code }
+//  Body: { code, challengeId }
 //  OTP ырастоо
 // ══════════════════════════════════════════════════════
 app.post("/api/admin/verify", (req, res) => {
   const code = String(req.body?.code || "").trim();
-  const chatId    = process.env.TELEGRAM_CHAT_ID;
-  const otpKey = chatId || "development";
-  const stored    = otpStore.get(otpKey);
+  const challengeId = String(req.body?.challengeId || "").trim();
+  const stored = otpStore.get(challengeId);
 
-  if (!stored) {
+  if (!challengeId || !stored) {
     return res.status(400).json({ ok: false, message: "Алгач кириш суроосун жөнөтүңүз." });
   }
   if (Date.now() > stored.expiry) {
-    otpStore.delete(otpKey);
+    otpStore.delete(challengeId);
     return res.status(400).json({ ok: false, message: "Код мөөнөтү өттү. Кайра кириңиз." });
   }
   if (stored.attempts >= 5) {
-    otpStore.delete(otpKey);
+    otpStore.delete(challengeId);
     return res.status(429).json({ ok: false, message: "Кодду кайра суратыңыз." });
   }
   if (code !== stored.code) {
@@ -481,7 +473,7 @@ app.post("/api/admin/verify", (req, res) => {
     return res.status(401).json({ ok: false, message: "Код туура эмес. Дагы аракет кылыңыз." });
   }
 
-  otpStore.delete(otpKey);
+  otpStore.delete(challengeId);
   const sessionToken = randomBytes(32).toString("hex");
   adminSessions.set(sessionToken, Date.now() + 8 * 60 * 60 * 1000);
   res.json({ ok: true, token: sessionToken });

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="api-base" content="%VITE_API_BASE%">
   <title>Admin Dashboard · Auto Need</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -292,6 +293,8 @@
   <script src="/admin-i18n.js"></script>
   <script>
     const AUTH_KEY = "autoneed-admin-auth";
+    const configuredApiBase = document.querySelector('meta[name="api-base"]')?.content || "";
+    const API_BASE = configuredApiBase.startsWith("%") ? "" : configuredApiBase.replace(/\/+$/, "");
     const adminCopy={
       ky:{back:"← Дүкөнгө",logout:"Чыгуу",dashboard:"Башкаруу панели",dashboardDesc:"Дүкөндүн жалпы абалы",products:"Товарлар",orders:"Заказдар",bookings:"Брондор",ordersDynamics:"Заказдардын динамикасы",last7Orders:"Акыркы 7 күндөгү заказдар",productTypes:"Товарлардын түрү",byCategory:"Категория боюнча бөлүштүрүү",recentProducts:"Акыркы кошулган товарлар",productManage:"Каталогду башкаруу",newProduct:"Жаңы товар кошуу",theme:"Теманы өзгөртүү"},
       ru:{back:"← В магазин",logout:"Выйти",dashboard:"Панель управления",dashboardDesc:"Общее состояние магазина",products:"Товары",orders:"Заказы",bookings:"Бронирования",ordersDynamics:"Динамика заказов",last7Orders:"Заказы за последние 7 дней",productTypes:"Категории товаров",byCategory:"Распределение по категориям",recentProducts:"Недавно добавленные товары",productManage:"Управление каталогом",newProduct:"Добавить товар",theme:"Изменить тему"},
@@ -329,7 +332,7 @@
     // ── Logout ──
     document.getElementById("logoutBtn").addEventListener("click", () => {
       const token=sessionStorage.getItem(AUTH_KEY);
-      if(token)fetch((typeof __VITE_API_BASE__!=="undefined"&&__VITE_API_BASE__?__VITE_API_BASE__.replace(/\/$/,""):"")+"/api/admin/logout",{method:"POST",headers:{Authorization:`Bearer ${token}`}}).catch(()=>{});
+      if(token)fetch(`${API_BASE}/api/admin/logout`,{method:"POST",headers:{Authorization:`Bearer ${token}`}}).catch(error=>console.error("Admin logout failed:",error));
       sessionStorage.removeItem(AUTH_KEY);
       window.location.href = "/admin/index.html";
     });
@@ -358,7 +361,7 @@
       const token=sessionStorage.getItem(AUTH_KEY);
       if(!token||token==="1")return LS.get("autoneed-orders",[]);
       try{
-        const response=await fetch((typeof __VITE_API_BASE__!=="undefined"&&__VITE_API_BASE__?__VITE_API_BASE__.replace(/\/$/,""):"")+"/api/admin/orders",{headers:{Authorization:`Bearer ${token}`}});
+        const response=await fetch(`${API_BASE}/api/admin/orders`,{headers:{Authorization:`Bearer ${token}`}});
         if(response.status===401){sessionStorage.removeItem(AUTH_KEY);window.location.replace("/admin/index.html");return [];}
         const data=await response.json();
         return response.ok&&Array.isArray(data.orders)?data.orders:LS.get("autoneed-orders",[]);

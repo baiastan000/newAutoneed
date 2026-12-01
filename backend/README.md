@@ -15,6 +15,15 @@ PORT=3001
 FRONTEND_URL=http://localhost:5173
 ```
 
+For deployment, set `FRONTEND_URL` on the Render backend to the exact Vercel site origin (no path), and set `VITE_API_BASE` in Vercel's build environment to the Render service origin, for example:
+
+```env
+FRONTEND_URL=https://your-store.vercel.app
+VITE_API_BASE=https://your-api.onrender.com
+```
+
+The admin login uses a bearer token in browser session storage rather than cookies. The 2FA response includes a challenge ID that must be sent with the Telegram code; pending challenges and admin sessions are held in backend memory, so use a single backend instance and avoid restarting it during sign-in. If Telegram is unavailable or misconfigured, login fails with an explicit error and does not expose the OTP.
+
 ### 2. Иштетүү
 
 ```bash
@@ -27,7 +36,7 @@ npm start      # production
 | Method | URL | Максат |
 |--------|-----|--------|
 | POST | /api/admin/login | Логин текшерүү → Telegram'га OTP жөнөтүү |
-| POST | /api/admin/verify | OTP ырастоо |
+| POST | /api/admin/verify | OTP ырастоо (`code` жана login жооп берген `challengeId`) |
 | GET  | /api/health | Сервер иштеп жатабы |
 
 ## Telegram Bot түзүү

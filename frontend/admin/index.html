@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="api-base" content="%VITE_API_BASE%">
   <title>Admin · Auto Need</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -208,7 +209,7 @@
       <div class="step active" id="step-login">
         <h2>Кириш · Войти</h2>
         <p>Gmail жана сырсөздү жазыңыз — Telegram'га 6 орундуу код жөнөтүлөт</p>
-        <form id="loginForm" novalidate onsubmit="return false;">
+        <form id="loginForm" novalidate>
           <div class="field-group">
             <label for="fEmail">Gmail дарек</label>
             <input id="fEmail" type="text" placeholder="sizdin@gmail.com" autocomplete="email">
@@ -235,7 +236,7 @@
       <div class="step" id="step-otp">
         <h2>Код жазыңыз</h2>
         <p id="otpSubText">Telegram'га 6 орундуу код жөнөтүлдү</p>
-        <form id="otpForm" novalidate onsubmit="return false;">
+        <form id="otpForm" novalidate>
           <div class="field-group">
             <label for="otpInput">Кириш коду</label>
             <div class="password-wrap">
@@ -248,7 +249,7 @@
           </div>
           <div class="msg-error" id="otpError"></div>
           <div class="msg-info"  id="otpInfo"></div>
-          <button class="login-btn" type="submit">
+          <button class="login-btn" type="submit" id="verifyOtpBtn">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             Ырастоо · Подтвердить
           </button>
@@ -372,11 +373,11 @@
 
   <script src="/admin-i18n.js"></script>
   <script>
-    const _apiBase = (typeof __VITE_API_BASE__ !== "undefined" && __VITE_API_BASE__)
-      ? __VITE_API_BASE__.replace(/\/$/, "")
-      : "";
-    const API = `${_apiBase}/api/admin`;
+    const configuredApiBase = document.querySelector('meta[name="api-base"]')?.content || "";
+    const API_BASE = configuredApiBase.startsWith("%") ? "" : configuredApiBase.replace(/\/+$/, "");
+    const API = `${API_BASE}/api/admin`;
     const AUTH_KEY = "autoneed-admin-auth";
+    let _otpChallengeId = "";
     const adminCopy={ky:{back:"← Дүкөнгө",logout:"Чыгуу",dashboard:"Башкаруу панели",dashboardDesc:"Дүкөндүн жалпы абалы",products:"Товарлар",orders:"Заказдар",bookings:"Брондор",ordersDynamics:"Заказдардын динамикасы",last7Orders:"Акыркы 7 күндөгү заказдар",productTypes:"Товарлардын түрү",byCategory:"Категория боюнча бөлүштүрүү",recentProducts:"Акыркы кошулган товарлар",productManage:"Каталогду башкаруу",newProduct:"Жаңы товар кошуу",theme:"Теманы өзгөртүү"},ru:{back:"← В магазин",logout:"Выйти",dashboard:"Панель управления",dashboardDesc:"Общее состояние магазина",products:"Товары",orders:"Заказы",bookings:"Бронирования",ordersDynamics:"Динамика заказов",last7Orders:"Заказы за последние 7 дней",productTypes:"Категории товаров",byCategory:"Распределение по категориям",recentProducts:"Недавно добавленные товары",productManage:"Управление каталогом",newProduct:"Добавить товар",theme:"Изменить тему"},en:{back:"← Back to store",logout:"Log out",dashboard:"Dashboard",dashboardDesc:"Store overview",products:"Products",orders:"Orders",bookings:"Bookings",ordersDynamics:"Order activity",last7Orders:"Orders in the last 7 days",productTypes:"Product categories",byCategory:"Distribution by category",recentProducts:"Recently added products",productManage:"Catalog management",newProduct:"Add product",theme:"Toggle theme"}};
     adminCopy.ru.customers="Клиенты"; adminCopy.ru.categories="Категории"; adminCopy.ru.reviews="Отзывы"; adminCopy.ru.notifications="Уведомления"; adminCopy.ru.settings="Настройки";
     adminCopy.ky.customers="Кардарлар"; adminCopy.ky.categories="Категориялар"; adminCopy.ky.reviews="Пикирлер"; adminCopy.ky.notifications="Билдирмелер"; adminCopy.ky.settings="Жөндөөлөр";
@@ -465,6 +466,7 @@
       const errEl    = document.getElementById("loginError");
       const btn      = document.getElementById("sendCodeBtn");
 
+      if (btn.disabled) return;
       errEl.classList.remove("show");
 
       if (!email || !email.includes("@")) {
@@ -480,20 +482,17 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, password }),
-          signal: AbortSignal.timeout(15_000),
+          signal: AbortSignal.timeout(90_000),
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
 
-        if (!data.ok) {
+        if (!res.ok || !data.ok) {
           errEl.textContent = data.message || "Ката болду.";
           errEl.classList.add("show");
         } else {
+          if (!data.challengeId) throw new Error("Сервер не вернул идентификатор 2FA-сессии. Запросите код ещё раз.");
+          _otpChallengeId = data.challengeId;
           _otpExpiry = Date.now() + 5 * 60 * 1000;
-
-          // Dev mode: Telegram орнотулмаса код alert менен чыгат
-          if (data.dev && data.code) {
-            alert(`⚠️ DEV MODE\nTelegram орнотулган эмес.\n\nКод: ${data.code}\n\nTelegram орнотуп .env га токениңизди жазыңыз.`);
-          }
 
           document.getElementById("otpSubText").textContent =
             `📱 Telegram'га 6 орундуу код жөнөтүлдү`;
@@ -504,13 +503,15 @@
           startTimer();
           document.getElementById("otpInput").focus();
         }
-      } catch {
-        errEl.textContent = "Backend'ке туташа алган жокпуз. Серверди иштетип, баракты жаңыртыңыз.";
+      } catch (error) {
+        errEl.textContent = error.name === "TimeoutError"
+          ? "Сервер запускается слишком долго. Подождите и попробуйте ещё раз."
+          : error.message || "Backend'ке туташа алган жокпуз. Серверди иштетип көрүңүз.";
         errEl.classList.add("show");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Код жөнөтүү`;
       }
-
-      btn.disabled = false;
-      btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Код жөнөтүү`;
     });
 
     // ── STEP 2: Verify OTP ──
@@ -518,18 +519,22 @@
       e.preventDefault();
       const code  = document.getElementById("otpInput").value.trim();
       const errEl = document.getElementById("otpError");
+      const btn = document.getElementById("verifyOtpBtn");
+      if (btn.disabled) return;
       errEl.classList.remove("show");
+      btn.disabled = true;
+      btn.textContent = "Текшерилүүдө...";
 
       try {
         const res  = await fetch(`${API}/verify`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code }),
-          signal: AbortSignal.timeout(15_000),
+          body: JSON.stringify({ code, challengeId: _otpChallengeId }),
+          signal: AbortSignal.timeout(90_000),
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
 
-        if (!data.ok) {
+        if (!res.ok || !data.ok) {
           errEl.textContent = data.message || "Код туура эмес.";
           errEl.classList.add("show");
           document.getElementById("otpInput").value = "";
@@ -540,9 +545,14 @@
           // Өзүнчө dashboard бетке redirect
           window.location.href = "/admin-dashboard.html";
         }
-      } catch {
-        errEl.textContent = "Backend менен байланыш жок.";
+      } catch (error) {
+        errEl.textContent = error.name === "TimeoutError"
+          ? "Сервер отвечает слишком долго. Попробуйте ещё раз."
+          : error.message || "Backend менен байланыш жок.";
         errEl.classList.add("show");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Ырастоо · Подтвердить`;
       }
     });
 
@@ -568,6 +578,7 @@
       showStep("step-login");
       document.getElementById("fEmail").value = "";
       document.getElementById("fPass").value = "";
+      _otpChallengeId = "";
       document.getElementById("fEmail").focus();
     });
 

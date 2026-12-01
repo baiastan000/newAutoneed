@@ -11,23 +11,22 @@ function adminRedirectPlugin() {
     name: "admin-redirect",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (req.url === "/admin" || req.url === "/admin/") {
-          const adminFile = path.resolve(root, "admin/index.html");
-          const content = fs.readFileSync(adminFile, "utf-8");
-          res.setHeader("Content-Type", "text/html; charset=utf-8");
-          res.statusCode = 200;
-          res.end(content);
-          return;
-        }
-        if (req.url === "/admin-dashboard" || req.url === "/admin-dashboard/") {
-          const f = path.resolve(root, "admin-dashboard.html");
-          const content = fs.readFileSync(f, "utf-8");
-          res.setHeader("Content-Type", "text/html; charset=utf-8");
-          res.statusCode = 200;
-          res.end(content);
-          return;
-        }
-        next();
+        const pathname = req.url?.split("?")[0];
+        const adminPath = pathname === "/admin" || pathname === "/admin/"
+          ? path.resolve(root, "admin/index.html")
+          : pathname === "/admin-dashboard" || pathname === "/admin-dashboard/"
+            ? path.resolve(root, "admin-dashboard.html")
+            : null;
+        if (!adminPath) return next();
+
+        const content = fs.readFileSync(adminPath, "utf-8");
+        server.transformIndexHtml(req.url, content)
+          .then(html => {
+            res.setHeader("Content-Type", "text/html; charset=utf-8");
+            res.statusCode = 200;
+            res.end(html);
+          })
+          .catch(next);
       });
     },
   };
@@ -35,15 +34,13 @@ function adminRedirectPlugin() {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, root, "VITE_");
-  const apiBase = env.VITE_API_BASE || "";
+  if (mode === "production" && !env.VITE_API_BASE?.trim()) {
+    throw new Error("VITE_API_BASE must be set to the backend origin for production builds.");
+  }
 
   return {
     appType: "mpa",
     plugins: [adminRedirectPlugin()],
-    define: {
-      // Injected into plain HTML <script> tags (admin panel) at build time
-      __VITE_API_BASE__: JSON.stringify(apiBase),
-    },
     server: {
       fs: { strict: false },
       proxy: {
