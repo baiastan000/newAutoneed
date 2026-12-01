@@ -378,6 +378,14 @@
     const API = `${API_BASE}/api/admin`;
     const AUTH_KEY = "autoneed-admin-auth";
     let _otpChallengeId = "";
+    async function parseApiResponse(res) {
+      const body = await res.text();
+      try {
+        return body ? JSON.parse(body) : {};
+      } catch {
+        throw new Error(`API вернул HTTP ${res.status} без JSON. Проверьте VITE_API_BASE и актуальность деплоя backend на Render.`);
+      }
+    }
     const adminCopy={ky:{back:"← Дүкөнгө",logout:"Чыгуу",dashboard:"Башкаруу панели",dashboardDesc:"Дүкөндүн жалпы абалы",products:"Товарлар",orders:"Заказдар",bookings:"Брондор",ordersDynamics:"Заказдардын динамикасы",last7Orders:"Акыркы 7 күндөгү заказдар",productTypes:"Товарлардын түрү",byCategory:"Категория боюнча бөлүштүрүү",recentProducts:"Акыркы кошулган товарлар",productManage:"Каталогду башкаруу",newProduct:"Жаңы товар кошуу",theme:"Теманы өзгөртүү"},ru:{back:"← В магазин",logout:"Выйти",dashboard:"Панель управления",dashboardDesc:"Общее состояние магазина",products:"Товары",orders:"Заказы",bookings:"Бронирования",ordersDynamics:"Динамика заказов",last7Orders:"Заказы за последние 7 дней",productTypes:"Категории товаров",byCategory:"Распределение по категориям",recentProducts:"Недавно добавленные товары",productManage:"Управление каталогом",newProduct:"Добавить товар",theme:"Изменить тему"},en:{back:"← Back to store",logout:"Log out",dashboard:"Dashboard",dashboardDesc:"Store overview",products:"Products",orders:"Orders",bookings:"Bookings",ordersDynamics:"Order activity",last7Orders:"Orders in the last 7 days",productTypes:"Product categories",byCategory:"Distribution by category",recentProducts:"Recently added products",productManage:"Catalog management",newProduct:"Add product",theme:"Toggle theme"}};
     adminCopy.ru.customers="Клиенты"; adminCopy.ru.categories="Категории"; adminCopy.ru.reviews="Отзывы"; adminCopy.ru.notifications="Уведомления"; adminCopy.ru.settings="Настройки";
     adminCopy.ky.customers="Кардарлар"; adminCopy.ky.categories="Категориялар"; adminCopy.ky.reviews="Пикирлер"; adminCopy.ky.notifications="Билдирмелер"; adminCopy.ky.settings="Жөндөөлөр";
@@ -484,10 +492,10 @@
           body: JSON.stringify({ email, password }),
           signal: AbortSignal.timeout(90_000),
         });
-        const data = await res.json().catch(() => ({}));
+        const data = await parseApiResponse(res);
 
         if (!res.ok || !data.ok) {
-          errEl.textContent = data.message || "Ката болду.";
+          errEl.textContent = data.message || `Ошибка API: HTTP ${res.status}.`;
           errEl.classList.add("show");
         } else {
           if (!data.challengeId) throw new Error("Сервер не вернул идентификатор 2FA-сессии. Запросите код ещё раз.");
@@ -532,10 +540,10 @@
           body: JSON.stringify({ code, challengeId: _otpChallengeId }),
           signal: AbortSignal.timeout(90_000),
         });
-        const data = await res.json().catch(() => ({}));
+        const data = await parseApiResponse(res);
 
         if (!res.ok || !data.ok) {
-          errEl.textContent = data.message || "Код туура эмес.";
+          errEl.textContent = data.message || `Ошибка API: HTTP ${res.status}.`;
           errEl.classList.add("show");
           document.getElementById("otpInput").value = "";
           document.getElementById("otpInput").focus();
