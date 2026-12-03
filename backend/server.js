@@ -22,6 +22,7 @@ const PORT = process.env.PORT || 3001;
 //   • same-origin requests (no Origin header — e.g. server-to-server)
 const allowedOrigins = new Set(
   [
+    "https://new-autoneed.vercel.app",
     "http://localhost:5173",
     "http://localhost:4173",  // vite preview
     "http://localhost:3000",
