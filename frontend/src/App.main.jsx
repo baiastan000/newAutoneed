@@ -151,7 +151,7 @@ export default function App() {
           categoryName={categoryName} sort={sort}
           onCategory={setCategory} onSort={setSort}
           products={filtered} lang={lang} money={money}
-          wishlist={wishlist} onWish={toggleWish}
+          wishlist={wishlist} cart={cart} onWish={toggleWish}
           onAdd={addToCart} onReserve={reserveProduct} onOpen={openProduct}
         />
         <HelpBanner t={t} />

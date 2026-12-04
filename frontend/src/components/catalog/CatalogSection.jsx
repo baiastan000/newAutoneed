@@ -3,7 +3,7 @@ import { CatalogControls } from "./CatalogControls.jsx";
 import { ProductGrid } from "./ProductGrid.jsx";
 
 export function CatalogSection({ t, categories, activeCategory, categoryName, sort, onCategory, onSort,
-  products, lang, money, wishlist, onWish, onAdd, onReserve, onOpen }) {
+  products, lang, money, wishlist, cart, onWish, onAdd, onReserve, onOpen }) {
   return (
     <section className="catalog-section" id="catalog">
       <div className="catalog-heading">
@@ -17,7 +17,7 @@ export function CatalogSection({ t, categories, activeCategory, categoryName, so
       />
       <ProductGrid
         products={products} lang={lang} t={t} money={money}
-        wishlist={wishlist} onWish={onWish} onAdd={onAdd}
+        wishlist={wishlist} cart={cart} onWish={onWish} onAdd={onAdd}
         onReserve={onReserve} onOpen={onOpen}
       />
     </section>

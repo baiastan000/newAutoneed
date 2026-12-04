@@ -1,3 +1,7 @@
+function apiUrl(path) {
+  return path;
+}
+
 const translations = {
   ru: {},
   ky: {
@@ -351,7 +355,9 @@ function updateCounters() {
 }
 function productCard(product, index) {
   const stats = getProductStats(product);
-  return `<article class="product-card" data-product="${product.id}"><div class="product-image-wrap"><img class="product-image" src="${product.image}" alt="${translateText(product.name)}" loading="lazy" decoding="async"><span class="product-tag">${index < 3 ? (index === 0 ? "−15%" : index === 1 ? "−20%" : "TOP") : ""}</span><button class="product-heart ${wishlist.includes(product.id) ? "active" : ""}" data-wish="${product.id}" aria-label="${translateText("Избранное")}">♡</button></div><div class="product-info"><h3 class="product-title">${translateText(product.name)}</h3><div class="product-rating"><span class="stars">★</span><strong>${stats.rating.toFixed(1)}</strong><span class="rating-count">(${stats.reviews})</span></div><div class="product-meta"><span class="product-price">${money(product.price)}</span><span class="stock">${translateText("В наличии")}</span></div><div class="product-actions"><button class="add-cart" data-add="${product.id}">🛒 ${translateText("В корзину")}</button><button class="reserve-btn" data-reserve="${product.id}">${translateText("Бронь 24 ч")}</button></div></div></article>`;
+  const inCart = cart.some((item) => item.id === product.id);
+  const inCartText = currentLanguage === "ky" ? "Себетте бар" : currentLanguage === "en" ? "Already in cart" : "Уже в корзине";
+  return `<article class="product-card" data-product="${product.id}"><div class="product-image-wrap"><img class="product-image" src="${product.image}" alt="${translateText(product.name)}" loading="lazy" decoding="async"><span class="product-tag">${index < 3 ? (index === 0 ? "−15%" : index === 1 ? "−20%" : "TOP") : ""}</span><button class="product-heart ${wishlist.includes(product.id) ? "active" : ""}" data-wish="${product.id}" aria-label="${translateText("Избранное")}">${wishlist.includes(product.id) ? "♥" : "♡"}</button></div><div class="product-info"><h3 class="product-title">${translateText(product.name)}</h3><div class="product-rating"><span class="stars">★</span><strong>${stats.rating.toFixed(1)}</strong><span class="rating-count">(${stats.reviews})</span></div><div class="product-meta"><span class="product-price">${money(product.price)}</span><span class="stock">${translateText("В наличии")}</span></div><div class="product-actions"><button class="add-cart ${inCart ? "in-cart" : ""}" data-add="${product.id}">🛒 ${inCart ? inCartText : translateText("В корзину")}</button><button class="reserve-btn" data-reserve="${product.id}">${translateText("Бронь 24 ч")}</button></div></div></article>`;
 }
 const PRODUCT_BATCH_SIZE = 24;
 function renderProducts(append = false) {
@@ -422,13 +428,16 @@ function filterProducts() {
 function addCart(id) {
   const item = cart.find((entry) => entry.id === id);
   if (item) item.qty += 1; else cart.push({id, qty: 1});
-  put("cart", cart); updateCounters(); toast(translateText("Добавлено в корзину"));
+  put("cart", cart); updateCounters(); renderProducts(); toast(translateText("Добавлено в корзину"));
 }
 function toggleWish(id) {
   wishlist = wishlist.includes(id) ? wishlist.filter((item) => item !== id) : [...wishlist, id];
   put("wishlist", wishlist);
   document.querySelectorAll("[data-wish]").forEach((button) => {
-    if (button.dataset.wish === id) button.classList.toggle("active", wishlist.includes(id));
+    if (button.dataset.wish === id) {
+      button.classList.toggle("active", wishlist.includes(id));
+      button.textContent = wishlist.includes(id) ? "♥" : "♡";
+    }
   });
   updateCounters();
 }
@@ -499,7 +508,7 @@ function openCart() {
         return product ? { id: product.id, name: product.name, price: product.price, qty: item.qty } : null;
       }).filter(Boolean);
       try {
-        const response = await fetch("/api/orders", {
+        const response = await fetch(apiUrl("/api/orders"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: formData.get("name"), phone: formData.get("phone"), email: user?.email || "", items }),
@@ -753,19 +762,19 @@ function openAuthV2() {
     try{
       let response,result;
       if(mode==="login"||mode==="register"){
-        response=await fetch(`/api/auth/${mode}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password:data.password})});result=await response.json();if(!response.ok)throw new Error(result.error||"SERVER_ERROR");
+        response=await fetch(apiUrl(`/api/auth/${mode}`),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password:data.password})});result=await response.json();if(!response.ok)throw new Error(result.error||"SERVER_ERROR");
         const savedProfile = get("user", null);
         const sameUser = savedProfile?.email === result.user.email;
         user={...(sameUser ? savedProfile : {}),email:result.user.email,name:result.user.name || (sameUser && savedProfile.name && savedProfile.name !== savedProfile.email ? savedProfile.name : profileNameFromEmail(result.user.email)),phone:result.user.phone ?? (sameUser ? savedProfile.phone || "" : "")};put("user",user);panel.closest(".overlay").remove();if(mode==="register")location.href="profile.html";else toast(t.login);return;
       }
       if(mode==="forgot-email"){
-        response=await fetch("/api/auth/password/forgot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});result=await response.json();if(!response.ok)throw new Error(result.error||"SERVER_ERROR");mode="forgot-code";render(t.emailSent);return;
+        response=await fetch(apiUrl("/api/auth/password/forgot"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});result=await response.json();if(!response.ok)throw new Error(result.error||"SERVER_ERROR");mode="forgot-code";render(t.emailSent);return;
       }
       if(mode==="forgot-code"){
-        response=await fetch("/api/auth/password/verify-code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,code:data.code})});result=await response.json();if(!response.ok)throw new Error(result.error||"INVALID_CODE");resetToken=result.resetToken;mode="forgot-new";render();return;
+        response=await fetch(apiUrl("/api/auth/password/verify-code"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,code:data.code})});result=await response.json();if(!response.ok)throw new Error(result.error||"INVALID_CODE");resetToken=result.resetToken;mode="forgot-new";render();return;
       }
       if(data.password!==data.confirmPassword)throw new Error("PASSWORD_MISMATCH");
-      response=await fetch("/api/auth/password/reset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,resetToken,password:data.password})});result=await response.json();if(!response.ok)throw new Error(result.error||"SERVER_ERROR");mode="login";render(t.passwordChanged);
+      response=await fetch(apiUrl("/api/auth/password/reset"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,resetToken,password:data.password})});result=await response.json();if(!response.ok)throw new Error(result.error||"SERVER_ERROR");mode="login";render(t.passwordChanged);
     }catch(error){
       const messages={INVALID_EMAIL:t.invalidEmail,INVALID_PASSWORD:t.weakPassword,INVALID_CREDENTIALS:t.invalidCredentials,EMAIL_EXISTS:t.emailExists,EMAIL_NOT_CONFIGURED:t.emailConfig,EMAIL_DELIVERY_FAILED:t.serverError,CODE_EXPIRED:t.codeExpired,INVALID_CODE:t.invalidCode,INVALID_RESET_TOKEN:t.codeExpired,RESET_EXPIRED:t.codeExpired,TRY_LATER:t.tryLater,TOO_MANY_ATTEMPTS:t.tryLater,PASSWORD_MISMATCH:t.passwordMismatch,SERVER_ERROR:t.serverError};render(messages[error.message]||t.serverError);
     }
@@ -797,7 +806,7 @@ function initializeProfilePage() {
     element.textContent = translateText(message);
   };
   const request = async (path, payload) => {
-    const response = await fetch(path, {
+    const response = await fetch(apiUrl(path), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

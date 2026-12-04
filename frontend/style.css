@@ -455,3 +455,36 @@ footer .brand-svg { width: 68px; height: 66px; }
 *::-webkit-scrollbar{width:0;height:0;display:none}
 .ui-icon{display:inline-flex;width:1em;height:1em;align-items:center;justify-content:center;vertical-align:-.16em;line-height:1}
 .ui-icon svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* Product interaction states stay clear in both themes. */
+body:not(.dark) .product-card {
+  border-color:#dfe5ea;
+  background:#fff;
+  box-shadow:0 8px 24px #1c2e3d12;
+}
+body:not(.dark) .product-info {
+  background:linear-gradient(180deg,#fff,#f7f9fb);
+}
+body:not(.dark) .product-heart {
+  border:1px solid #e7ebef;
+  background:#fff;
+  color:#71808e;
+  box-shadow:0 4px 12px #1c2e3d18;
+  font-size:17px;
+  line-height:1;
+}
+body:not(.dark) .product-heart.active {
+  border-color:#f6c9d1;
+  background:#fff5f7;
+  color:#dc3557;
+}
+body:not(.dark) .product-heart.active svg {
+  fill:currentColor;
+  stroke:currentColor;
+}
+body:not(.dark) .add-cart.in-cart {
+  border:1px solid #90b6a0;
+  background:#edf8f1;
+  color:#28734c;
+  box-shadow:none;
+}

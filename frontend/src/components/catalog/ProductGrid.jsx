@@ -1,7 +1,7 @@
 import React from "react";
 import { ProductCard } from "../product/ProductCard.jsx";
 
-export function ProductGrid({ products, lang, t, money, wishlist, onWish, onAdd, onReserve, onOpen }) {
+export function ProductGrid({ products, lang, t, money, wishlist, cart, onWish, onAdd, onReserve, onOpen }) {
   if (!products.length) {
     return (
       <div className="empty-results">
@@ -14,7 +14,8 @@ export function ProductGrid({ products, lang, t, money, wishlist, onWish, onAdd,
     <div className="product-grid">
       {products.map((p, i) => (
         <ProductCard key={p.id} product={p} lang={lang} t={t} money={money}
-          wished={wishlist.includes(p.id)} onWish={onWish} onAdd={onAdd}
+          wished={wishlist.includes(p.id)} inCart={cart.some(item => item.id === p.id)}
+          onWish={onWish} onAdd={onAdd}
           onReserve={onReserve} onOpen={onOpen} index={i} />
       ))}
     </div>

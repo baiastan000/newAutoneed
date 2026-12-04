@@ -11,7 +11,7 @@
  *   • Consistent error format: { ok: false, error: "...", status: N }
  */
 
-const BASE = import.meta.env?.VITE_API_BASE?.replace(/\/$/, "") ?? "";
+const BASE = "";
 
 // --- helpers ---
 

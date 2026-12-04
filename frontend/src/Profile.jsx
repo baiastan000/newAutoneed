@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { initialProducts } from "./data.js";
 import { Icon } from "./components.jsx";
 import { GlassSelect } from "./components/ui/GlassSelect.jsx";
+import { api } from "./api.js";
 
 const copy = {
   ru: {title:"Личный кабинет",hello:"Добро пожаловать",account:"Управление аккаунтом",back:"Вернуться в магазин",sections:["Обзор","Мои заказы","Мои бронирования","Избранное","Корзина","Мои отзывы","Личные данные","Адреса доставки","Уведомления","Настройки","Выход из аккаунта"],welcome:"Здравствуйте",overview:"Обзор аккаунта",orders:"Заказы",bookings:"Бронирования",favorites:"Избранное",cart:"Корзина",reviews:"Отзывы",personal:"Личные данные",addresses:"Адреса доставки",notifications:"Уведомления",settings:"Настройки",name:"Имя",email:"Email",phone:"Телефон",save:"Сохранить",currentPassword:"Текущий пароль",newEmail:"Новый email",newPassword:"Новый пароль",confirmPassword:"Повторите пароль",changeEmail:"Изменить email",changePassword:"Изменить пароль",profileSaved:"Данные сохранены",saved:"Изменения сохранены",passwordMismatch:"Пароли не совпадают",requiredPassword:"Введите текущий пароль для подтверждения",emptyOrders:"Заказов пока нет",emptyBookings:"Активных бронирований нет",emptyFavorites:"В избранном пока пусто",emptyCart:"Корзина пока пуста",emptyReviews:"Вы пока не оставляли отзывы",emptyAddresses:"Сохранённых адресов пока нет",addressPlaceholder:"Например, Бишкек, ул. ...",addAddress:"Добавить адрес",remove:"Удалить",items:"товаров",total:"Сумма",until:"Действует до",status:"Статус",active:"Активен",ordered:"Заказ принят",created:"Создан",locale:"Язык интерфейса",theme:"Тема оформления",light:"Светлая",dark:"Тёмная",notificationsEmail:"Получать новости и предложения по email",notificationsOrders:"Уведомления о заказах и бронированиях",privacy:"Настройки хранятся в этом браузере для вашего аккаунта.",chooseSection:"Выберите раздел в меню справа.",signOutAsk:"Выйти из аккаунта?",yes:"Выйти",no:"Отмена",error:"Не удалось выполнить запрос. Попробуйте ещё раз.",emailChanged:"Email обновлён",passwordChanged:"Пароль обновлён",namePhone:"Изменение контактных данных",secureEmail:"Подтвердите изменение паролем аккаунта",securePassword:"Подтвердите текущий пароль",noImage:"Изображение товара",empty:"Здесь пока ничего нет",overviewText:"Здесь собраны ваши заказы, бронирования и быстрые ссылки.",perItem:" шт.",buy:"Продолжить покупки"},
@@ -74,18 +75,28 @@ function Profile(){
     event.preventDefault(); const form=event.currentTarget; setSaving(true); setNotice("");
     const values=Object.fromEntries(new FormData(form));
     try{
-      const response=await fetch("/api/auth/profile/details",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:user.email,name:values.name.trim(),phone:values.phone.trim(),password:values.password})});
-      const result=await response.json(); if(!response.ok||!result.ok)throw new Error(result.message||t.error);
-      updateUser({...user,...result.user}); form.reset(); setNotice(t.profileSaved);
+      const result=await api.updateDetails({email:user.email,name:values.name.trim(),phone:values.phone.trim(),password:values.password});
+      if(!result.ok)throw new Error(result.error||t.error);
+      updateUser({...user,...result.data.user}); form.reset(); setNotice(t.profileSaved);
     }catch(error){setNotice(error.message||t.error);}finally{setSaving(false);}
   }
   async function submitEmail(event){
     event.preventDefault();const form=event.currentTarget;setSaving(true);setNotice("");const values=Object.fromEntries(new FormData(form));
-    try{const response=await fetch("/api/auth/profile/email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:user.email,newEmail:values.newEmail,password:values.password})});const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||t.error);const nextUser={...user,email:result.user.email};if(addresses.length)writeAccount(nextUser,"addresses",addresses);updateUser(nextUser);form.reset();setAddresses(readAccount(nextUser,"addresses",addresses));setNotice(t.emailChanged);}catch(error){setNotice(error.message||t.error);}finally{setSaving(false);}
+    try{
+      const result=await api.updateEmail({currentEmail:user.email,newEmail:values.newEmail,password:values.password});
+      if(!result.ok)throw new Error(result.error||t.error);
+      const nextUser={...user,email:result.data.user.email};
+      if(addresses.length)writeAccount(nextUser,"addresses",addresses);
+      updateUser(nextUser);form.reset();setAddresses(readAccount(nextUser,"addresses",addresses));setNotice(t.emailChanged);
+    }catch(error){setNotice(error.message||t.error);}finally{setSaving(false);}
   }
   async function submitPassword(event){
     event.preventDefault();const form=event.currentTarget;setNotice("");const values=Object.fromEntries(new FormData(form));if(values.newPassword!==values.confirmPassword){setNotice(t.passwordMismatch);return;}setSaving(true);
-    try{const response=await fetch("/api/auth/profile/password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:user.email,currentPassword:values.currentPassword,newPassword:values.newPassword})});const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||t.error);form.reset();setNotice(t.passwordChanged);}catch(error){setNotice(error.message||t.error);}finally{setSaving(false);}
+    try{
+      const result=await api.updatePassword({email:user.email,currentPassword:values.currentPassword,newPassword:values.newPassword});
+      if(!result.ok)throw new Error(result.error||t.error);
+      form.reset();setNotice(t.passwordChanged);
+    }catch(error){setNotice(error.message||t.error);}finally{setSaving(false);}
   }
   function addAddress(event){event.preventDefault();const value=addressInput.trim();if(!value)return;const next=[...addresses,{id:crypto.randomUUID?.()||String(Date.now()),value}];setAddresses(next);writeAccount(user,"addresses",next);setAddressInput("");setNotice(t.saved);}
   function removeAddress(id){const next=addresses.filter(address=>address.id!==id);setAddresses(next);writeAccount(user,"addresses",next);}

@@ -3,6 +3,7 @@
   "outputDirectory": "dist",
   "installCommand": "npm install --ignore-scripts && node node_modules/esbuild/install.js",
   "rewrites": [
+    { "source": "/api/:path*", "destination": "https://newautoneed.onrender.com/api/:path*" },
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/admin/", "destination": "/admin/index.html" }
   ]

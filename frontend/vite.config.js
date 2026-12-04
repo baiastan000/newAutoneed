@@ -34,9 +34,6 @@ function adminRedirectPlugin() {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, root, "VITE_");
-  if (mode === "production" && !env.VITE_API_BASE?.trim()) {
-    throw new Error("VITE_API_BASE must be set to the backend origin for production builds.");
-  }
 
   return {
     appType: "mpa",

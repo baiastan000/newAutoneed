@@ -1,7 +1,7 @@
 import React from "react";
 import { Icon } from "../ui/Icon.jsx";
 
-export function ProductCard({ product, lang, t, money, wished, onWish, onAdd, onReserve, onOpen, index }) {
+export function ProductCard({ product, lang, t, money, wished, inCart, onWish, onAdd, onReserve, onOpen, index }) {
   const name = product.name?.[lang] || product.name?.ru || product.name;
   const reviews = product.reviews || [];
   const score = reviews.length
@@ -33,9 +33,9 @@ export function ProductCard({ product, lang, t, money, wished, onWish, onAdd, on
           </span>
         </div>
         <div className="product-actions">
-          <button className="add-cart" disabled={product.inStock === false}
+          <button className={`add-cart ${inCart ? "in-cart" : ""}`} disabled={product.inStock === false}
             onClick={e => { e.stopPropagation(); onAdd(product.id); }}>
-            <Icon name="cart" size={16} /><span>{t("addCart")}</span>
+            <Icon name="cart" size={16} /><span>{inCart ? t("inCart") : t("addCart")}</span>
           </button>
           <button className="reserve-btn"
             onClick={e => { e.stopPropagation(); onReserve(product.id); }}>
