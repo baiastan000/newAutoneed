@@ -23,9 +23,7 @@ body:not(.dark) .account-shell{--account-bg:#f2f4f6;--account-panel:#fff;--accou
 .account-quantity{display:flex;align-items:center;gap:8px}.account-quantity button{display:grid;width:24px;height:24px;place-items:center;border:1px solid var(--account-border);border-radius:6px;background:var(--account-raised);color:var(--account-text);cursor:pointer}.account-row-action{padding:5px 8px;border:1px solid var(--account-border);border-radius:6px;background:transparent;color:var(--account-muted);font:600 9px "DM Sans",sans-serif;cursor:pointer}.account-row-action:hover{border-color:#de7969;color:#de7969}
 
 .account-sidebar{display:flex;max-height:calc(100vh - 40px);flex-direction:column}
-.account-sidebar nav{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin!important;scrollbar-color:var(--account-muted) transparent}
-.account-sidebar nav::-webkit-scrollbar{display:block;width:6px}
-.account-sidebar nav::-webkit-scrollbar-thumb{border-radius:6px;background:var(--account-muted)}
+.account-sidebar nav{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain}
 @media(max-width:740px){.account-sidebar{max-height:none}.account-sidebar nav{flex:0 0 auto;overflow-y:hidden}}
 
 /* Hide scrollbar tracks while keeping profile sections scrollable. */

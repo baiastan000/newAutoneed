@@ -657,6 +657,11 @@ const authCopy = {
   ky: {title:"Кош келиңиз",login:"Кирүү",register:"Катталуу",email:"Электрондук почта",password:"Сырсөз",newPassword:"Жаңы сырсөз",confirmPassword:"Сырсөздү кайталаңыз",createAccount:"Аккаунт түзүү",forgot:"Сырсөздү унуттуңузбу?",sendCode:"Код жөнөтүү",code:"Email’ге келген код",verifyCode:"Кодду текшерүү",resetPassword:"Сырсөздү өзгөртүү",back:"Кирүүгө кайтуу",emailSent:"Эгер аккаунт бар болсо, код email’ге жөнөтүлдү.",passwordChanged:"Сырсөз өзгөрдү. Жаңы сырсөз менен кириңиз.",logout:"Чыгуу",signedIn:"Аккаунт",invalidEmail:"Туура email дарегин жазыңыз.",weakPassword:"Сырсөз кеминде 8 белгиден турушу керек.",passwordMismatch:"Сырсөздөр дал келген жок.",invalidCredentials:"Email же сырсөз туура эмес.",emailExists:"Бул email катталган.",emailConfig:"Email жөнөтүү туураланган эмес. Администраторго кайрылыңыз.",codeExpired:"Коддун мөөнөтү өттү. Жаңы код сураңыз.",invalidCode:"Код туура эмес.",tryLater:"Кайра жөнөтүүдөн мурда бир мүнөт күтүңүз.",serverError:"Сервер убактылуу жеткиликсиз. Кийин аракет кылыңыз."},
   en: {title:"Welcome",login:"Sign in",register:"Register",email:"Email",password:"Password",newPassword:"New password",confirmPassword:"Confirm password",createAccount:"Create account",forgot:"Forgot password?",sendCode:"Send code",code:"Email verification code",verifyCode:"Verify code",resetPassword:"Change password",back:"Back to sign in",emailSent:"If the account exists, a code has been sent to the email.",passwordChanged:"Password changed. Sign in with your new password.",logout:"Log out",signedIn:"Signed in as",invalidEmail:"Enter a valid email address.",weakPassword:"Password must be at least 8 characters.",passwordMismatch:"Passwords do not match.",invalidCredentials:"Incorrect email or password.",emailExists:"This email is already registered.",emailConfig:"Email delivery is not configured. Contact the administrator.",codeExpired:"Code expired. Request another.",invalidCode:"Incorrect code.",tryLater:"Wait a minute before requesting another code.",serverError:"Server temporarily unavailable. Try again later."}
 };
+const recoveryCopy = {
+  ru: {hint:"Проверьте папку «Спам». Код отправляется только на email, указанный при регистрации.",resend:"Отправить код повторно",resent:"Если аккаунт существует, новый код отправлен."},
+  ky: {hint:"«Спам» папкасын текшериңиз. Код катталууда көрсөтүлгөн email дарегине гана жөнөтүлөт.",resend:"Кодду кайра жөнөтүү",resent:"Аккаунт бар болсо, жаңы код жөнөтүлдү."},
+  en: {hint:"Check your Spam folder. A code is sent only to the email used to register the account.",resend:"Resend code",resent:"If the account exists, a new code has been sent."},
+};
 
 function enhancePasswordInputs(root) {
   root.querySelectorAll('input[type="password"]').forEach(input => {
@@ -719,19 +724,29 @@ function openAuthV2() {
     const tabs=`<div class="auth-tabs"><button type="button" data-auth-action="login" class="${mode==="login"?"active":""}">${t.login}</button><button type="button" data-auth-action="register" class="${mode==="register"?"active":""}">${t.register}</button></div>`;
     if(mode==="login"||mode==="register") content.innerHTML=`${tabs}<form class="form-stack" data-auth-form><label>${t.email}<input name="email" type="email" autocomplete="email" value="${escapeHtml(email)}" required></label><label>${t.password}<input name="password" type="password" autocomplete="${mode==="login"?"current-password":"new-password"}" minlength="8" required></label><button class="gold-button full-button" type="submit">${mode==="register"?t.createAccount:t.login}</button>${mode==="login"?`<button type="button" class="link-btn" data-auth-action="forgot">${t.forgot}</button>`:""}</form>`;
     else if(mode==="forgot-email") content.innerHTML=`<form class="form-stack" data-auth-form><p>${t.forgot}</p><label>${t.email}<input name="email" type="email" autocomplete="email" value="${escapeHtml(email)}" required></label><button class="gold-button full-button" type="submit">${t.sendCode}</button><button type="button" class="link-btn" data-auth-action="back">${t.back}</button></form>`;
-    else if(mode==="forgot-code") content.innerHTML=`<form class="form-stack" data-auth-form><p>${t.emailSent}</p><label>${t.email}<input name="email" type="email" value="${escapeHtml(email)}" readonly></label><label>${t.code}<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label><button class="gold-button full-button" type="submit">${t.verifyCode}</button><button type="button" class="link-btn" data-auth-action="back">${t.back}</button></form>`;
+    else if(mode==="forgot-code") content.innerHTML=`<form class="form-stack" data-auth-form><p>${t.emailSent}</p><p class="auth-message">${recoveryCopy[currentLanguage]?.hint||recoveryCopy.ru.hint}</p><label>${t.email}<input name="email" type="email" value="${escapeHtml(email)}" readonly></label><label>${t.code}<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label><button class="gold-button full-button" type="submit">${t.verifyCode}</button><button type="button" class="link-btn" data-auth-action="resend">${recoveryCopy[currentLanguage]?.resend||recoveryCopy.ru.resend}</button><button type="button" class="link-btn" data-auth-action="back">${t.back}</button></form>`;
     else content.innerHTML=`<form class="form-stack" data-auth-form><label>${t.newPassword}<input name="password" type="password" minlength="8" autocomplete="new-password" required></label><label>${t.confirmPassword}<input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required></label><button class="gold-button full-button" type="submit">${t.resetPassword}</button></form>`;
     enhancePasswordInputs(content);
     if(message) content.insertAdjacentHTML("beforeend",`<p class="auth-message" role="status">${escapeHtml(message)}</p>`);
   };
   render();
-  panel.addEventListener("click",event=>{
+  panel.addEventListener("click",async event=>{
     const action=event.target.closest("[data-auth-action]")?.dataset.authAction;
     if(event.target.closest("[data-close]")){panel.closest(".overlay").remove();return;}
     if(action==="logout"){user=null;put("user",null);panel.closest(".overlay").remove();toast(t.logout);return;}
     if(action==="login"||action==="register"){mode=action;render();}
     if(action==="forgot"){email=panel.querySelector('[name="email"]')?.value.trim()||"";mode="forgot-email";render();}
     if(action==="back"){mode="login";render();}
+    if(action==="resend"){
+      try{
+        const response=await fetch(apiUrl("/api/auth/password/forgot"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});
+        const result=await response.json();if(!response.ok)throw new Error(result.error||"SERVER_ERROR");
+        render(recoveryCopy[currentLanguage]?.resent||recoveryCopy.ru.resent);
+      }catch(error){
+        const message=error.message==="EMAIL_NOT_CONFIGURED"?t.emailConfig:error.message==="TRY_LATER"?t.tryLater:t.serverError;
+        render(message);
+      }
+    }
   });
   panel.addEventListener("submit",async event=>{
     const form=event.target.closest("[data-auth-form]");if(!form)return;event.preventDefault();
@@ -746,7 +761,7 @@ function openAuthV2() {
         user={...(sameUser ? savedProfile : {}),email:result.user.email,name:result.user.name || (sameUser && savedProfile.name && savedProfile.name !== savedProfile.email ? savedProfile.name : profileNameFromEmail(result.user.email)),phone:result.user.phone ?? (sameUser ? savedProfile.phone || "" : "")};put("user",user);panel.closest(".overlay").remove();if(mode==="register")location.href="profile.html";else toast(t.login);return;
       }
       if(mode==="forgot-email"){
-        response=await fetch(apiUrl("/api/auth/password/forgot"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});result=await response.json();if(!response.ok)throw new Error(result.error||"SERVER_ERROR");mode="forgot-code";render(t.emailSent);return;
+        response=await fetch(apiUrl("/api/auth/password/forgot"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});result=await response.json();if(!response.ok)throw new Error(result.error||"SERVER_ERROR");mode="forgot-code";render();return;
       }
       if(mode==="forgot-code"){
         response=await fetch(apiUrl("/api/auth/password/verify-code"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,code:data.code})});result=await response.json();if(!response.ok)throw new Error(result.error||"INVALID_CODE");resetToken=result.resetToken;mode="forgot-new";render();return;
