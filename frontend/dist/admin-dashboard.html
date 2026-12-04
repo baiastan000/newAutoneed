@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="api-base" content="https://newautoneed.onrender.com">
   <title>Admin Dashboard · Auto Need</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -128,6 +129,8 @@
       .adm-settings-grid { grid-template-columns:1fr; }
     }
   </style>
+  <link rel="stylesheet" href="/marketplace-theme.css">
+  <script src="/glass-select.js" defer></script>
   <script>
     // Кирүү текшерүүсү — сессия жок болсо login'ге кайтарат
     if (!sessionStorage.getItem("autoneed-admin-auth") || sessionStorage.getItem("autoneed-admin-auth") === "1") {
@@ -142,7 +145,7 @@
       }
     } catch(_) {}
   </script>
-  <link rel="stylesheet" crossorigin href="/assets/style-hclsW2ae.css">
+  <link rel="stylesheet" crossorigin href="/assets/style-Dh3X-_po.css">
 </head>
 <body>
   <script src="/ui-icons.js"></script>
@@ -175,6 +178,7 @@
         <button class="adm-nav-item" data-page="categories"><span class="adm-nav-icon">▦</span> Категории</button>
         <button class="adm-nav-item" data-page="customers"><span class="adm-nav-icon">♙</span> Клиенты</button>
         <button class="adm-nav-item" data-page="reviews"><span class="adm-nav-icon">☆</span> Отзывы</button>
+        <button class="adm-nav-item" data-page="notifications"><span class="adm-nav-icon">●</span> Уведомления</button>
         <div class="adm-nav-group">Магазин</div>
         <button class="adm-nav-item" data-page="settings"><span class="adm-nav-icon">⚙</span> Настройки</button>
       </div>
@@ -210,15 +214,15 @@
             <div class="adm-form-grid">
               <label class="adm-label">Аталышы *<input name="name" id="fName" required placeholder="Тормозной диск Brembo"></label>
               <label class="adm-label">Артикул / OEM *<input name="sku" id="fSku" required placeholder="BR-2246"></label>
-              <label class="adm-label">Категория
-                <select name="category" id="fCategory">
+              <div class="adm-label"><span>Категория</span>
+               <select name="category" id="fCategory" aria-label="Категория">
                   <option value="brakes">Тормоз системасы</option>
                   <option value="electrical">Электрика</option>
                   <option value="consumables">Расходники</option>
                   <option value="suspension">Подвеска</option>
                   <option value="engine">Кыймылдаткыч</option>
                 </select>
-              </label>
+              </div>
               <label class="adm-label">Баасы (сом) *<input name="price" id="fPrice" type="number" min="1" required placeholder="5000"></label>
               <label class="adm-label">Шайкештик<input name="compatibility" id="fCompat" placeholder="Toyota Camry"></label>
               <label class="adm-label">Фото URL<input name="image" id="fImage" type="url" placeholder="https://..."></label>
@@ -278,10 +282,16 @@
         <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Товар</th><th>Оценка</th><th>Отзыв</th><th>Автор</th><th>Действие</th></tr></thead><tbody id="reviewsTableBody"></tbody></table></div>
       </div>
 
+      <div class="adm-page" id="page-notifications">
+        <div class="adm-page-heading"><div><h1 id="notificationsHeading">Уведомления</h1><p id="notificationsDescription">Новые заказы и бронирования</p></div></div>
+        <div class="adm-stats" id="notificationsStats"></div>
+        <div class="adm-card"><h3 id="notificationsRecentHeading">Последние заказы</h3><div id="notificationsRecent"></div></div>
+      </div>
+
       <div class="adm-page" id="page-settings">
         <div class="adm-page-heading"><div><h1>Настройки магазина</h1><p>Внешний вид панели и данные каталога</p></div></div>
         <div class="adm-settings-grid">
-          <section class="adm-settings-card"><h3>Внешний вид</h3><p>Тема и язык сохраняются в этом браузере и используются магазином.</p><label class="adm-label">Тема<select id="settingsTheme"><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label><label class="adm-label" style="margin-top:12px">Язык<select id="settingsLanguage"><option value="ru">Русский</option><option value="ky">Кыргызча</option><option value="en">English</option></select></label></section>
+          <section class="adm-settings-card"><h3>Внешний вид</h3><p>Тема и язык сохраняются в этом браузере и используются магазином.</p><div class="adm-label"><span>Тема</span><select id="settingsTheme" aria-label="Тема"><option value="light">Светлая</option><option value="dark">Тёмная</option></select></div><div class="adm-label" style="margin-top:12px"><span>Язык</span><select id="settingsLanguage" aria-label="Язык"><option value="ru">Русский</option><option value="ky">Кыргызча</option><option value="en">English</option></select></div></section>
           <section class="adm-settings-card"><h3>Каталог</h3><p id="settingsCatalogSummary"></p><button class="adm-submit-btn" type="button" id="exportProductsBtn">Скачать товары CSV</button></section>
         </div>
       </div>
@@ -292,6 +302,8 @@
   <script src="/admin-i18n.js"></script>
   <script>
     const AUTH_KEY = "autoneed-admin-auth";
+    const configuredApiBase = document.querySelector('meta[name="api-base"]')?.content || "";
+    const API_BASE = configuredApiBase.startsWith("%") ? "" : configuredApiBase.replace(/\/+$/, "");
     const adminCopy={
       ky:{back:"← Дүкөнгө",logout:"Чыгуу",dashboard:"Башкаруу панели",dashboardDesc:"Дүкөндүн жалпы абалы",products:"Товарлар",orders:"Заказдар",bookings:"Брондор",ordersDynamics:"Заказдардын динамикасы",last7Orders:"Акыркы 7 күндөгү заказдар",productTypes:"Товарлардын түрү",byCategory:"Категория боюнча бөлүштүрүү",recentProducts:"Акыркы кошулган товарлар",productManage:"Каталогду башкаруу",newProduct:"Жаңы товар кошуу",theme:"Теманы өзгөртүү"},
       ru:{back:"← В магазин",logout:"Выйти",dashboard:"Панель управления",dashboardDesc:"Общее состояние магазина",products:"Товары",orders:"Заказы",bookings:"Бронирования",ordersDynamics:"Динамика заказов",last7Orders:"Заказы за последние 7 дней",productTypes:"Категории товаров",byCategory:"Распределение по категориям",recentProducts:"Недавно добавленные товары",productManage:"Управление каталогом",newProduct:"Добавить товар",theme:"Изменить тему"},
@@ -299,12 +311,14 @@
     };
     function applyAdminLanguage(lang=localStorage.getItem("autoneed-language")||"ru"){
       const selected=adminCopy[lang]?lang:"ru",t=adminCopy[selected];
-      const extraNames={ru:{categories:"Категории",customers:"Клиенты",reviews:"Отзывы",settings:"Настройки"},ky:{categories:"Категориялар",customers:"Кардарлар",reviews:"Пикирлер",settings:"Жөндөөлөр"},en:{categories:"Categories",customers:"Customers",reviews:"Reviews",settings:"Settings"}};
+      const extraNames={ru:{categories:"Категории",customers:"Клиенты",reviews:"Отзывы",notifications:"Уведомления",settings:"Настройки"},ky:{categories:"Категориялар",customers:"Кардарлар",reviews:"Пикирлер",notifications:"Билдирмелер",settings:"Жөндөөлөр"},en:{categories:"Categories",customers:"Customers",reviews:"Reviews",notifications:"Notifications",settings:"Settings"}};
+      const notificationCopy={ru:{description:"Новые заказы и бронирования",recent:"Последние заказы"},ky:{description:"Жаңы буйрутмалар жана брондор",recent:"Акыркы буйрутмалар"},en:{description:"New orders and bookings",recent:"Recent orders"}}[selected];
       localStorage.setItem("autoneed-language",selected);document.documentElement.lang=selected;
       document.getElementById("adminLanguage").value=selected;
       document.getElementById("backStoreBtn").textContent=t.back;document.getElementById("logoutBtn").textContent=t.logout;
       document.querySelectorAll(".adm-nav-item[data-page]").forEach(btn=>{const icon=btn.querySelector(".adm-nav-icon").outerHTML;btn.innerHTML=icon+`<span>${extraNames[selected][btn.dataset.page]||t[btn.dataset.page]||btn.dataset.page}</span>`;});
       document.querySelector("#page-categories h1").textContent=extraNames[selected].categories;document.querySelector("#page-customers h1").textContent=extraNames[selected].customers;document.querySelector("#page-reviews h1").textContent=extraNames[selected].reviews;document.querySelector("#page-settings h1").textContent=selected==="en"?"Store settings":selected==="ky"?"Дүкөн жөндөөлөрү":"Настройки магазина";
+      document.getElementById("notificationsHeading").textContent=extraNames[selected].notifications;document.getElementById("notificationsDescription").textContent=notificationCopy.description;document.getElementById("notificationsRecentHeading").textContent=notificationCopy.recent;
       const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
       set("#page-dashboard .adm-page-heading h1",t.dashboard);set("#page-dashboard .adm-page-heading p",t.dashboardDesc);
       set("#page-dashboard .adm-chart-card:first-child h3",t.ordersDynamics);set("#page-dashboard .adm-chart-card:first-child p",t.last7Orders);
@@ -329,7 +343,7 @@
     // ── Logout ──
     document.getElementById("logoutBtn").addEventListener("click", () => {
       const token=sessionStorage.getItem(AUTH_KEY);
-      if(token)fetch((typeof __VITE_API_BASE__!=="undefined"&&__VITE_API_BASE__?__VITE_API_BASE__.replace(/\/$/,""):"")+"/api/admin/logout",{method:"POST",headers:{Authorization:`Bearer ${token}`}}).catch(()=>{});
+      if(token)fetch(`${API_BASE}/api/admin/logout`,{method:"POST",headers:{Authorization:`Bearer ${token}`}}).catch(error=>console.error("Admin logout failed:",error));
       sessionStorage.removeItem(AUTH_KEY);
       window.location.href = "/admin/index.html";
     });
@@ -348,6 +362,7 @@
         if (btn.dataset.page === "categories") renderCategories();
         if (btn.dataset.page === "customers") renderCustomers();
         if (btn.dataset.page === "reviews") renderReviews();
+        if (btn.dataset.page === "notifications") renderNotifications();
         if (btn.dataset.page === "settings") renderSettings();
       });
     });
@@ -358,7 +373,7 @@
       const token=sessionStorage.getItem(AUTH_KEY);
       if(!token||token==="1")return LS.get("autoneed-orders",[]);
       try{
-        const response=await fetch((typeof __VITE_API_BASE__!=="undefined"&&__VITE_API_BASE__?__VITE_API_BASE__.replace(/\/$/,""):"")+"/api/admin/orders",{headers:{Authorization:`Bearer ${token}`}});
+        const response=await fetch(`${API_BASE}/api/admin/orders`,{headers:{Authorization:`Bearer ${token}`}});
         if(response.status===401){sessionStorage.removeItem(AUTH_KEY);window.location.replace("/admin/index.html");return [];}
         const data=await response.json();
         return response.ok&&Array.isArray(data.orders)?data.orders:LS.get("autoneed-orders",[]);
@@ -387,6 +402,7 @@
     renderProductsTable();
     renderOrders();
     renderBookings();
+    renderNotifications();
     applyAdminLanguage();
 
     // ── Dashboard ──
@@ -513,6 +529,14 @@
       for(const p of products){const reviews=LS.get(`autoneed-reviews-${p.id}`,[]);if(Array.isArray(reviews))reviews.forEach((r,index)=>rows.push({p,r,index,key:`autoneed-reviews-${p.id}`}));}
       document.getElementById("reviewsTableBody").innerHTML=rows.length?rows.map(({p,r,index,key})=>`<tr><td>${esc(p.name)}</td><td style="color:var(--gold-dark)">${"★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))}</td><td><div class="adm-review-text">${esc(r.text)}</div></td><td>${esc(r.name||r.email||"Покупатель")}</td><td><button class="adm-del-btn" data-review-key="${key}" data-review-index="${index}">Удалить</button></td></tr>`).join(""):`<tr><td colspan="5"><div class="adm-empty">Пока нет отзывов</div></td></tr>`;
       document.getElementById("reviewsTableBody").querySelectorAll("[data-review-key]").forEach(btn=>btn.addEventListener("click",()=>{if(!confirm("Удалить этот отзыв?"))return;const items=LS.get(btn.dataset.reviewKey,[]);items.splice(Number(btn.dataset.reviewIndex),1);LS.put(btn.dataset.reviewKey,items);renderReviews();}));
+    }
+    async function renderNotifications(){
+      const [orders]=await Promise.all([loadAdminOrders()]);
+      const savedBookings=LS.get("autoneed-bookings",[]);
+      const bookings=Array.isArray(savedBookings)?savedBookings:[];
+      const labels={ky:{orders:"Заказдар",bookings:"Брондор",active:"Активдүү брондор",empty:"Жаңы буйрутмалар азырынча жок"},ru:{orders:"Всего заказов",bookings:"Всего бронирований",active:"Активных бронирований",empty:"Новых заказов пока нет"},en:{orders:"Total orders",bookings:"Total bookings",active:"Active bookings",empty:"No new orders yet"}}[localStorage.getItem("autoneed-language")]||{orders:"Всего заказов",bookings:"Всего бронирований",active:"Активных бронирований",empty:"Новых заказов пока нет"};
+      document.getElementById("notificationsStats").innerHTML=[{label:labels.orders,value:orders.length,icon:"▤"},{label:labels.bookings,value:bookings.length,icon:"◷"},{label:labels.active,value:bookings.filter(item=>Number(item.until)>Date.now()).length,icon:"●"}].map(item=>`<div class="adm-stat-card"><div class="adm-stat-label">${item.label}</div><strong class="adm-stat-val">${item.value}</strong><span class="adm-stat-icon">${item.icon}</span></div>`).join("");
+      document.getElementById("notificationsRecent").innerHTML=orders.length?[...orders].slice(0,5).map(order=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><strong>#${esc(order.number||"—")} · ${esc(order.name||"—")}</strong><div style="color:var(--muted);font-size:11px">${esc(order.phone||"")} · ${order.created?new Date(order.created).toLocaleDateString("ru-RU"):""}</div></div>`).join(""):`<div class="adm-empty">${labels.empty}</div>`;
     }
     function renderSettings(){
       document.getElementById("settingsTheme").value=localStorage.getItem("autoneed-theme")||"light";document.getElementById("settingsLanguage").value=localStorage.getItem("autoneed-language")||"ru";document.getElementById("settingsCatalogSummary").textContent=`В каталоге ${BASE.length+adminProducts.length} товаров, из них добавлено администратором: ${adminProducts.length}.`;

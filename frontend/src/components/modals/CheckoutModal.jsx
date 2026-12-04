@@ -1,23 +1,24 @@
 import React from "react";
+import { GlassSelect } from "../ui/GlassSelect.jsx";
 
 export function CheckoutModal({ t, user, cartTotal, money, onSubmit }) {
   return (
     <form className="form-stack" onSubmit={onSubmit}>
       <label>{t("name")}<input name="name" defaultValue={user?.name || ""} required /></label>
       <label>{t("phone")}<input name="phone" type="tel" defaultValue={user?.phone || ""} required /></label>
-      <label>{t("deliveryType")}
-        <select name="delivery">
-          <option value="delivery">{t("delivery")}</option>
-          <option value="pickup">{t("pickup")}</option>
-        </select>
-      </label>
+      <div className="glass-select-field"><span>{t("deliveryType")}</span>
+        <GlassSelect ariaLabel={t("deliveryType")} name="delivery" defaultValue="delivery" options={[
+          { value: "delivery", label: t("delivery") },
+          { value: "pickup", label: t("pickup") },
+        ]} />
+      </div>
       <label>{t("address")}<input name="address" /></label>
-      <label>{t("payment")}
-        <select name="payment">
-          <option>{t("cash")}</option>
-          <option>{t("card")}</option>
-        </select>
-      </label>
+      <div className="glass-select-field"><span>{t("payment")}</span>
+        <GlassSelect ariaLabel={t("payment")} name="payment" defaultValue="cash" options={[
+          { value: "cash", label: t("cash") },
+          { value: "card", label: t("card") },
+        ]} />
+      </div>
       <div className="total-line">
         <span>{t("total")}</span>
         <strong>{money(cartTotal)}</strong>

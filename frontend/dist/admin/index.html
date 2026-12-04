@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="api-base" content="https://newautoneed.onrender.com">
   <title>Admin · Auto Need</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -174,6 +175,7 @@
       .adm-form-grid .full { grid-column:1; }
     }
   </style>
+  <link rel="stylesheet" href="/marketplace-theme.css">
   <script>
     try {
       if (localStorage.getItem("autoneed-theme") === "dark") {
@@ -184,7 +186,7 @@
       }
     } catch(_) {}
   </script>
-  <link rel="stylesheet" crossorigin href="/assets/style-hclsW2ae.css">
+  <link rel="stylesheet" crossorigin href="/assets/style-Dh3X-_po.css">
 </head>
 <body>
   <script src="/ui-icons.js"></script>
@@ -208,7 +210,7 @@
       <div class="step active" id="step-login">
         <h2>Кириш · Войти</h2>
         <p>Gmail жана сырсөздү жазыңыз — Telegram'га 6 орундуу код жөнөтүлөт</p>
-        <form id="loginForm" novalidate onsubmit="return false;">
+        <form id="loginForm" novalidate>
           <div class="field-group">
             <label for="fEmail">Gmail дарек</label>
             <input id="fEmail" type="text" placeholder="sizdin@gmail.com" autocomplete="email">
@@ -235,7 +237,7 @@
       <div class="step" id="step-otp">
         <h2>Код жазыңыз</h2>
         <p id="otpSubText">Telegram'га 6 орундуу код жөнөтүлдү</p>
-        <form id="otpForm" novalidate onsubmit="return false;">
+        <form id="otpForm" novalidate>
           <div class="field-group">
             <label for="otpInput">Кириш коду</label>
             <div class="password-wrap">
@@ -248,7 +250,7 @@
           </div>
           <div class="msg-error" id="otpError"></div>
           <div class="msg-info"  id="otpInfo"></div>
-          <button class="login-btn" type="submit">
+          <button class="login-btn" type="submit" id="verifyOtpBtn">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             Ырастоо · Подтвердить
           </button>
@@ -364,19 +366,28 @@
         <div class="adm-page" id="page-categories">
           <div class="adm-page-heading"><div><h1 id="categoriesHeading">Категории</h1><p>Количество товаров в каждой категории</p></div></div>
           <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Категория</th><th>Товаров</th></tr></thead><tbody id="categoriesTableBody"></tbody></table></div>
+        </div>
                 <div class="adm-page" id="page-reviews"><div class="adm-page-heading"><div><h1 id="reviewsHeading">Отзывы</h1><p>Отзывы покупателей о товарах</p></div></div><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Товар</th><th>Покупатель</th><th>Оценка</th><th>Отзыв</th><th>Дата</th></tr></thead><tbody id="reviewsTableBody"></tbody></table></div></div>
         <div class="adm-page" id="page-notifications"><div class="adm-page-heading"><div><h1 id="notificationsHeading">Уведомления</h1><p>Новые события в магазине</p></div></div><div class="adm-stats" id="notificationsStats"></div><div class="adm-card"><h3>Последние заказы</h3><div id="notificationsRecent"></div></div></div>
-        <div class="adm-page" id="page-settings"><div class="adm-page-heading"><div><h1 id="settingsHeading">Настройки</h1><p>Язык и оформление админ-панели</p></div></div><div class="adm-card" style="max-width:520px"><div class="adm-form-grid"><label class="adm-label">Язык интерфейса<select id="settingsLanguage"><option value="ru">Русский</option><option value="ky">Кыргызча</option><option value="en">English</option></select></label><div class="adm-label">Тема оформления<div style="margin-top:8px"><button class="adm-submit-btn" id="settingsThemeBtn" type="button">Переключить тему</button></div></div></div></div></div>        </div>
+        <div class="adm-page" id="page-settings"><div class="adm-page-heading"><div><h1 id="settingsHeading">Настройки</h1><p>Язык и оформление админ-панели</p></div></div><div class="adm-card" style="max-width:520px"><div class="adm-form-grid"><label class="adm-label">Язык интерфейса<select id="settingsLanguage"><option value="ru">Русский</option><option value="ky">Кыргызча</option><option value="en">English</option></select></label><div class="adm-label">Тема оформления<div style="margin-top:8px"><button class="adm-submit-btn" id="settingsThemeBtn" type="button">Переключить тему</button></div></div></div></div></div>
     </div>
   </div>
 
   <script src="/admin-i18n.js"></script>
   <script>
-    const _apiBase = (typeof __VITE_API_BASE__ !== "undefined" && __VITE_API_BASE__)
-      ? __VITE_API_BASE__.replace(/\/$/, "")
-      : "";
-    const API = `${_apiBase}/api/admin`;
+    const configuredApiBase = document.querySelector('meta[name="api-base"]')?.content || "";
+    const API_BASE = configuredApiBase.startsWith("%") ? "" : configuredApiBase.replace(/\/+$/, "");
+    const API = `${API_BASE}/api/admin`;
     const AUTH_KEY = "autoneed-admin-auth";
+    let _otpChallengeId = "";
+    async function parseApiResponse(res) {
+      const body = await res.text();
+      try {
+        return body ? JSON.parse(body) : {};
+      } catch {
+        throw new Error(`API вернул HTTP ${res.status} без JSON. Проверьте VITE_API_BASE и актуальность деплоя backend на Render.`);
+      }
+    }
     const adminCopy={ky:{back:"← Дүкөнгө",logout:"Чыгуу",dashboard:"Башкаруу панели",dashboardDesc:"Дүкөндүн жалпы абалы",products:"Товарлар",orders:"Заказдар",bookings:"Брондор",ordersDynamics:"Заказдардын динамикасы",last7Orders:"Акыркы 7 күндөгү заказдар",productTypes:"Товарлардын түрү",byCategory:"Категория боюнча бөлүштүрүү",recentProducts:"Акыркы кошулган товарлар",productManage:"Каталогду башкаруу",newProduct:"Жаңы товар кошуу",theme:"Теманы өзгөртүү"},ru:{back:"← В магазин",logout:"Выйти",dashboard:"Панель управления",dashboardDesc:"Общее состояние магазина",products:"Товары",orders:"Заказы",bookings:"Бронирования",ordersDynamics:"Динамика заказов",last7Orders:"Заказы за последние 7 дней",productTypes:"Категории товаров",byCategory:"Распределение по категориям",recentProducts:"Недавно добавленные товары",productManage:"Управление каталогом",newProduct:"Добавить товар",theme:"Изменить тему"},en:{back:"← Back to store",logout:"Log out",dashboard:"Dashboard",dashboardDesc:"Store overview",products:"Products",orders:"Orders",bookings:"Bookings",ordersDynamics:"Order activity",last7Orders:"Orders in the last 7 days",productTypes:"Product categories",byCategory:"Distribution by category",recentProducts:"Recently added products",productManage:"Catalog management",newProduct:"Add product",theme:"Toggle theme"}};
     adminCopy.ru.customers="Клиенты"; adminCopy.ru.categories="Категории"; adminCopy.ru.reviews="Отзывы"; adminCopy.ru.notifications="Уведомления"; adminCopy.ru.settings="Настройки";
     adminCopy.ky.customers="Кардарлар"; adminCopy.ky.categories="Категориялар"; adminCopy.ky.reviews="Пикирлер"; adminCopy.ky.notifications="Билдирмелер"; adminCopy.ky.settings="Жөндөөлөр";
@@ -465,6 +476,7 @@
       const errEl    = document.getElementById("loginError");
       const btn      = document.getElementById("sendCodeBtn");
 
+      if (btn.disabled) return;
       errEl.classList.remove("show");
 
       if (!email || !email.includes("@")) {
@@ -480,20 +492,17 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, password }),
-          signal: AbortSignal.timeout(15_000),
+          signal: AbortSignal.timeout(90_000),
         });
-        const data = await res.json();
+        const data = await parseApiResponse(res);
 
-        if (!data.ok) {
-          errEl.textContent = data.message || "Ката болду.";
+        if (!res.ok || !data.ok) {
+          errEl.textContent = data.message || `Ошибка API: HTTP ${res.status}.`;
           errEl.classList.add("show");
         } else {
+          if (!data.challengeId) throw new Error("Сервер не вернул идентификатор 2FA-сессии. Запросите код ещё раз.");
+          _otpChallengeId = data.challengeId;
           _otpExpiry = Date.now() + 5 * 60 * 1000;
-
-          // Dev mode: Telegram орнотулмаса код alert менен чыгат
-          if (data.dev && data.code) {
-            alert(`⚠️ DEV MODE\nTelegram орнотулган эмес.\n\nКод: ${data.code}\n\nTelegram орнотуп .env га токениңизди жазыңыз.`);
-          }
 
           document.getElementById("otpSubText").textContent =
             `📱 Telegram'га 6 орундуу код жөнөтүлдү`;
@@ -504,13 +513,15 @@
           startTimer();
           document.getElementById("otpInput").focus();
         }
-      } catch {
-        errEl.textContent = "Backend'ке туташа алган жокпуз. Серверди иштетип, баракты жаңыртыңыз.";
+      } catch (error) {
+        errEl.textContent = error.name === "TimeoutError"
+          ? "Сервер запускается слишком долго. Подождите и попробуйте ещё раз."
+          : error.message || "Backend'ке туташа алган жокпуз. Серверди иштетип көрүңүз.";
         errEl.classList.add("show");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Код жөнөтүү`;
       }
-
-      btn.disabled = false;
-      btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Код жөнөтүү`;
     });
 
     // ── STEP 2: Verify OTP ──
@@ -518,19 +529,23 @@
       e.preventDefault();
       const code  = document.getElementById("otpInput").value.trim();
       const errEl = document.getElementById("otpError");
+      const btn = document.getElementById("verifyOtpBtn");
+      if (btn.disabled) return;
       errEl.classList.remove("show");
+      btn.disabled = true;
+      btn.textContent = "Текшерилүүдө...";
 
       try {
         const res  = await fetch(`${API}/verify`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code }),
-          signal: AbortSignal.timeout(15_000),
+          body: JSON.stringify({ code, challengeId: _otpChallengeId }),
+          signal: AbortSignal.timeout(90_000),
         });
-        const data = await res.json();
+        const data = await parseApiResponse(res);
 
-        if (!data.ok) {
-          errEl.textContent = data.message || "Код туура эмес.";
+        if (!res.ok || !data.ok) {
+          errEl.textContent = data.message || `Ошибка API: HTTP ${res.status}.`;
           errEl.classList.add("show");
           document.getElementById("otpInput").value = "";
           document.getElementById("otpInput").focus();
@@ -540,9 +555,14 @@
           // Өзүнчө dashboard бетке redirect
           window.location.href = "/admin-dashboard.html";
         }
-      } catch {
-        errEl.textContent = "Backend менен байланыш жок.";
+      } catch (error) {
+        errEl.textContent = error.name === "TimeoutError"
+          ? "Сервер отвечает слишком долго. Попробуйте ещё раз."
+          : error.message || "Backend менен байланыш жок.";
         errEl.classList.add("show");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Ырастоо · Подтвердить`;
       }
     });
 
@@ -568,6 +588,7 @@
       showStep("step-login");
       document.getElementById("fEmail").value = "";
       document.getElementById("fPass").value = "";
+      _otpChallengeId = "";
       document.getElementById("fEmail").focus();
     });
 
@@ -667,7 +688,7 @@
     async function renderNotifications(){const orders=await loadAdminOrders(),bookings=LS.get("autoneed-bookings",[]),rows=Array.isArray(bookings)?bookings:[];document.getElementById("notificationsStats").innerHTML=[{label:"Всего заказов",value:orders.length,icon:"▤"},{label:"Всего бронирований",value:rows.length,icon:"◷"},{label:"Активных бронирований",value:rows.filter(b=>Number(b.until)>Date.now()).length,icon:"●"}].map(x=>`<div class="adm-stat-card"><div class="adm-stat-label">${x.label}</div><strong class="adm-stat-val">${x.value}</strong><span class="adm-stat-icon">${x.icon}</span></div>`).join("");document.getElementById("notificationsRecent").innerHTML=orders.length?[...orders].reverse().slice(0,5).map(o=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><strong>#${esc(o.number||"—")} · ${esc(o.name||"—")}</strong><div style="color:var(--muted);font-size:11px">${esc(o.phone||"")} · ${o.created?new Date(o.created).toLocaleDateString("ru-RU"):""}</div></div>`).join(""):`<div class="adm-empty">Новых заказов пока нет</div>`;}
     function renderBookings(){const saved=LS.get("autoneed-bookings",[]),bk=Array.isArray(saved)?saved:[];document.getElementById("bookingsTableBody").innerHTML=bk.length?[...bk].reverse().map(b=>{const active=Number(b.until)>Date.now();return`<tr><td style="font-weight:600">${esc(b.name||b.id)}</td><td>${esc(b.phone||"—")}</td><td style="color:var(--muted);font-size:10px">${isNaN(b.until)?"—":new Date(Number(b.until)).toLocaleString("ru-RU")}</td><td><span style="padding:3px 10px;border-radius:12px;font-size:9px;font-weight:700;background:${active?"#e9f3e0":"var(--soft)"};color:${active?"#668043":"var(--muted)"}">${active?"АКТИВДҮҮ":"АЯКТАДЫ"}</span></td></tr>`;}).join(""):`<tr><td colspan="4"><div class="adm-empty">Брондор жок</div></td></tr>`;}
     document.getElementById("settingsLanguage").addEventListener("change",event=>{document.getElementById("adminLanguage").value=event.target.value;applyAdminLanguage(event.target.value);});
-    document.getElementById("settingsThemeBtn").addEventListener("click",()=>dashboardThemeBtn.click());    if(sessionStorage.getItem(AUTH_KEY)==="1") initDashboard();
+    document.getElementById("settingsThemeBtn").addEventListener("click",()=>dashboardThemeBtn.click());        if(sessionStorage.getItem(AUTH_KEY) && sessionStorage.getItem(AUTH_KEY)!=="1") initDashboard();
   </script>
 </body>
 </html>

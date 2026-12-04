@@ -1,15 +1,21 @@
 import React from "react";
+import { GlassSelect } from "../ui/GlassSelect.jsx";
 
 export function SortControl({ value, onChange, t }) {
   return (
-    <label className="sort-control">
+    <div className="sort-control">
       <span>{t("sort")}:</span>
-      <select value={value} onChange={e => onChange(e.target.value)}>
-        <option value="popular">{t("popular")}</option>
-        <option value="low">{t("lowPrice")}</option>
-        <option value="high">{t("highPrice")}</option>
-        <option value="rating">{t("rating")}</option>
-      </select>
-    </label>
+      <GlassSelect
+        ariaLabel={t("sort")}
+        value={value}
+        onChange={onChange}
+        options={[
+          { value: "popular", label: t("popular") },
+          { value: "low", label: t("lowPrice") },
+          { value: "high", label: t("highPrice") },
+          { value: "rating", label: t("rating") },
+        ]}
+      />
+    </div>
   );
 }

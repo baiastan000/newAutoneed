@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import React, { useEffect, useMemo, useState } from "react";
 import { categories, categoryKey, photo, initialProducts, read, save, loadAdminProducts } from "./data.js";
+import { GlassSelect } from "./components/ui/GlassSelect.jsx";
 
 // ── translations ──
 const translations = {
@@ -350,7 +351,7 @@ export default function App(){
           <div className="catalog-heading"><h2>{t("topProducts")}</h2><a href="#catalog">{t("seeAll")} →</a></div>
           <div className="catalog-controls">
             <div className="category-list">{categories.map(id=><button key={id} onClick={()=>setCategory(id)} className={category===id?"active":""}>{categoryName(id)}</button>)}</div>
-            <label className="sort-control"><span>{t("sort")}:</span><select value={sort} onChange={e=>setSort(e.target.value)}><option value="popular">{t("popular")}</option><option value="low">{t("lowPrice")}</option><option value="high">{t("highPrice")}</option><option value="rating">{t("rating")}</option></select></label>
+            <div className="sort-control"><span>{t("sort")}:</span><GlassSelect ariaLabel={t("sort")} value={sort} onChange={setSort} options={[{value:"popular",label:t("popular")},{value:"low",label:t("lowPrice")},{value:"high",label:t("highPrice")},{value:"rating",label:t("rating")}]}/></div>
           </div>
           {filtered.length
             ?<div className="product-grid">{filtered.map((p,i)=><ProductCard key={p.id} product={p} lang={lang} t={t} money={money} wished={wishlist.includes(p.id)} onWish={toggleWish} onAdd={addToCart} onReserve={reserveProduct} onOpen={openProduct} index={i}/>)}</div>
@@ -408,9 +409,9 @@ export default function App(){
             {panel==="checkout"&&<form className="form-stack" onSubmit={submitOrder}>
               <label>{t("name")}<input name="name" defaultValue={user?.name||""} required/></label>
               <label>{t("phone")}<input name="phone" type="tel" defaultValue={user?.phone||""} required/></label>
-              <label>{t("deliveryType")}<select name="delivery"><option value="delivery">{t("delivery")}</option><option value="pickup">{t("pickup")}</option></select></label>
+              <div className="glass-select-field"><span>{t("deliveryType")}</span><GlassSelect ariaLabel={t("deliveryType")} name="delivery" defaultValue="delivery" options={[{value:"delivery",label:t("delivery")},{value:"pickup",label:t("pickup")}]}/></div>
               <label>{t("address")}<input name="address"/></label>
-              <label>{t("payment")}<select name="payment"><option>{t("cash")}</option><option>{t("card")}</option></select></label>
+              <div className="glass-select-field"><span>{t("payment")}</span><GlassSelect ariaLabel={t("payment")} name="payment" defaultValue="cash" options={[{value:"cash",label:t("cash")},{value:"card",label:t("card")}]}/></div>
               <div className="total-line"><span>{t("total")}</span><strong>{money(cartTotal)}</strong></div>
               <button className="gold-button full-button">{t("placeOrder")}</button>
             </form>}

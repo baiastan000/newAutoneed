@@ -176,6 +176,7 @@
       .adm-form-grid .full { grid-column:1; }
     }
   </style>
+  <link rel="stylesheet" href="/marketplace-theme.css">
   <script>
     try {
       if (localStorage.getItem("autoneed-theme") === "dark") {
@@ -365,9 +366,10 @@
         <div class="adm-page" id="page-categories">
           <div class="adm-page-heading"><div><h1 id="categoriesHeading">Категории</h1><p>Количество товаров в каждой категории</p></div></div>
           <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Категория</th><th>Товаров</th></tr></thead><tbody id="categoriesTableBody"></tbody></table></div>
+        </div>
                 <div class="adm-page" id="page-reviews"><div class="adm-page-heading"><div><h1 id="reviewsHeading">Отзывы</h1><p>Отзывы покупателей о товарах</p></div></div><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Товар</th><th>Покупатель</th><th>Оценка</th><th>Отзыв</th><th>Дата</th></tr></thead><tbody id="reviewsTableBody"></tbody></table></div></div>
         <div class="adm-page" id="page-notifications"><div class="adm-page-heading"><div><h1 id="notificationsHeading">Уведомления</h1><p>Новые события в магазине</p></div></div><div class="adm-stats" id="notificationsStats"></div><div class="adm-card"><h3>Последние заказы</h3><div id="notificationsRecent"></div></div></div>
-        <div class="adm-page" id="page-settings"><div class="adm-page-heading"><div><h1 id="settingsHeading">Настройки</h1><p>Язык и оформление админ-панели</p></div></div><div class="adm-card" style="max-width:520px"><div class="adm-form-grid"><label class="adm-label">Язык интерфейса<select id="settingsLanguage"><option value="ru">Русский</option><option value="ky">Кыргызча</option><option value="en">English</option></select></label><div class="adm-label">Тема оформления<div style="margin-top:8px"><button class="adm-submit-btn" id="settingsThemeBtn" type="button">Переключить тему</button></div></div></div></div></div>        </div>
+        <div class="adm-page" id="page-settings"><div class="adm-page-heading"><div><h1 id="settingsHeading">Настройки</h1><p>Язык и оформление админ-панели</p></div></div><div class="adm-card" style="max-width:520px"><div class="adm-form-grid"><label class="adm-label">Язык интерфейса<select id="settingsLanguage"><option value="ru">Русский</option><option value="ky">Кыргызча</option><option value="en">English</option></select></label><div class="adm-label">Тема оформления<div style="margin-top:8px"><button class="adm-submit-btn" id="settingsThemeBtn" type="button">Переключить тему</button></div></div></div></div></div>
     </div>
   </div>
 
@@ -686,7 +688,7 @@
     async function renderNotifications(){const orders=await loadAdminOrders(),bookings=LS.get("autoneed-bookings",[]),rows=Array.isArray(bookings)?bookings:[];document.getElementById("notificationsStats").innerHTML=[{label:"Всего заказов",value:orders.length,icon:"▤"},{label:"Всего бронирований",value:rows.length,icon:"◷"},{label:"Активных бронирований",value:rows.filter(b=>Number(b.until)>Date.now()).length,icon:"●"}].map(x=>`<div class="adm-stat-card"><div class="adm-stat-label">${x.label}</div><strong class="adm-stat-val">${x.value}</strong><span class="adm-stat-icon">${x.icon}</span></div>`).join("");document.getElementById("notificationsRecent").innerHTML=orders.length?[...orders].reverse().slice(0,5).map(o=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><strong>#${esc(o.number||"—")} · ${esc(o.name||"—")}</strong><div style="color:var(--muted);font-size:11px">${esc(o.phone||"")} · ${o.created?new Date(o.created).toLocaleDateString("ru-RU"):""}</div></div>`).join(""):`<div class="adm-empty">Новых заказов пока нет</div>`;}
     function renderBookings(){const saved=LS.get("autoneed-bookings",[]),bk=Array.isArray(saved)?saved:[];document.getElementById("bookingsTableBody").innerHTML=bk.length?[...bk].reverse().map(b=>{const active=Number(b.until)>Date.now();return`<tr><td style="font-weight:600">${esc(b.name||b.id)}</td><td>${esc(b.phone||"—")}</td><td style="color:var(--muted);font-size:10px">${isNaN(b.until)?"—":new Date(Number(b.until)).toLocaleString("ru-RU")}</td><td><span style="padding:3px 10px;border-radius:12px;font-size:9px;font-weight:700;background:${active?"#e9f3e0":"var(--soft)"};color:${active?"#668043":"var(--muted)"}">${active?"АКТИВДҮҮ":"АЯКТАДЫ"}</span></td></tr>`;}).join(""):`<tr><td colspan="4"><div class="adm-empty">Брондор жок</div></td></tr>`;}
     document.getElementById("settingsLanguage").addEventListener("change",event=>{document.getElementById("adminLanguage").value=event.target.value;applyAdminLanguage(event.target.value);});
-    document.getElementById("settingsThemeBtn").addEventListener("click",()=>dashboardThemeBtn.click());    if(sessionStorage.getItem(AUTH_KEY)==="1") initDashboard();
+    document.getElementById("settingsThemeBtn").addEventListener("click",()=>dashboardThemeBtn.click());        if(sessionStorage.getItem(AUTH_KEY) && sessionStorage.getItem(AUTH_KEY)!=="1") initDashboard();
   </script>
 </body>
 </html>

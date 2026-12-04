@@ -10,7 +10,7 @@ const translations = {
     "Нужна помощь с выбором?":"Тандоо боюнча жардам керекпи?","Связаться с нами":"Биз менен байланышуу","Автозапчасти для уверенных поездок.":"Ишенимдүү жол үчүн авто бөлүктөр.",
     "Выберите свою":"Өзүңүздүн бөлүгүн","деталь.":"таңдаңыз.","Проверенные запчасти для уверенных поездок.":"Ишенимдүү жол үчүн текшерилген бөлүктөр.",
     "Поиск по названию или артикулу...":"Аты же артикул боюнча издөө...",
-    "Популярное":"Популярдуу","Сначала дешевле":"Алгач арзан","Сначала дороже":"Алгач кымбат","По рейтингу":"Рейтинг боюнча","товаров":"товар",
+    "Сортировка":"Иреттөө","Популярное":"Популярдуу","Сначала дешевле":"Алгач арзан","Сначала дороже":"Алгач кымбат","По рейтингу":"Рейтинг боюнча","товаров":"товар",
     "Все запчасти":"Бардык бөлүктөр","Тормозная система":"Тормоз системасы","Электрика":"Электрика","Расходники":"Керектөө бөлүктөрү","Подвеска":"Подвеска","Двигатель":"Кыймылдаткыч",
     "В наличии":"Бар","В корзину":"Корзинага","Бронь 24 ч":"24 саат бронь","Избранное":"Тандалмалар","товаров":"товар","Удалить":"Өчүрүү","В избранном пока ничего нет":"Тандалмалар бош",
     "Отзывы":"Сын-пикирлер","Средняя оценка":"Орточо баа","Поделитесь впечатлениями...":"Көз караңыңызды жазыңыз...",
@@ -29,7 +29,7 @@ const translations = {
     "Премиум качество":"Premium Quality","Долгий срок службы":"Long Service Life","Лучшая поддержка":"Best Support","Гарантия на товары":"Product Warranty","Быстрая доставка":"Fast Delivery",
     "Нужна помощь с выбором?":"Need help choosing?","Связаться с нами":"Contact Us","Автозапчасти для уверенных поездок.":"Auto parts for confident journeys.",
     "Выберите свою":"Choose your","деталь.":"part.","Проверенные запчасти для уверенных поездок.":"Tested parts for confident journeys.","Поиск по названию или артикулу...":"Search by name or article...",
-    "Популярное":"Popular","Сначала дешевле":"Lowest price","Сначала дороже":"Highest price","По рейтингу":"By rating","товаров":"products",
+    "Сортировка":"Sort","Популярное":"Popular","Сначала дешевле":"Lowest price","Сначала дороже":"Highest price","По рейтингу":"By rating","товаров":"products",
     "Все запчасти":"All parts","Тормозная система":"Brake System","Электрика":"Electrical","Расходники":"Consumables","Подвеска":"Suspension","Двигатель":"Engine",
     "В наличии":"In stock","В корзину":"Add to cart","Бронь 24 ч":"Reserve 24h","Избранное":"Wishlist","товаров":"products","Удалить":"Remove","В избранном пока ничего нет":"No items in wishlist",
     "Отзывы":"Reviews","Средняя оценка":"Average rating","Поделитесь впечатлениями...":"Share your experience...",    "Отправить":"Submit","О товаре":"About this product","Пока нет отзывов":"No reviews yet","Выберите оценку":"Choose a rating",
@@ -685,7 +685,7 @@ function openSettings() {
     ky: { title:"Жөндөөлөр", language:"Сайттын тили", theme:"Көрүнүшү", light:"Жарык", dark:"Караңгы" },
     en: { title:"Settings", language:"Site language", theme:"Appearance", light:"Light", dark:"Dark" },
   }[currentLanguage] || { title:"Настройки", language:"Язык сайта", theme:"Оформление", light:"Светлая", dark:"Тёмная" };
-  const panel = openOverlay(`<div class="panel-heading"><div><small>AUTO NEED</small><h2>${labels.title}</h2></div><button class="close-button" data-close aria-label="Close">×</button></div><section class="profile-settings standalone-settings"><label>${labels.language}<select data-settings-language><option value="ru" ${currentLanguage === "ru" ? "selected" : ""}>Русский</option><option value="ky" ${currentLanguage === "ky" ? "selected" : ""}>Кыргызча</option><option value="en" ${currentLanguage === "en" ? "selected" : ""}>English</option></select></label><label>${labels.theme}<select data-settings-theme><option value="light" ${localStorage.getItem("autoneed-theme") !== "dark" ? "selected" : ""}>${labels.light}</option><option value="dark" ${localStorage.getItem("autoneed-theme") === "dark" ? "selected" : ""}>${labels.dark}</option></select></label></section>`);
+  const panel = openOverlay(`<div class="panel-heading"><div><small>AUTO NEED</small><h2>${labels.title}</h2></div><button class="close-button" data-close aria-label="Close">×</button></div><section class="profile-settings standalone-settings"><div class="glass-select-field"><span>${labels.language}</span><select data-settings-language aria-label="${labels.language}"><option value="ru" ${currentLanguage === "ru" ? "selected" : ""}>Русский</option><option value="ky" ${currentLanguage === "ky" ? "selected" : ""}>Кыргызча</option><option value="en" ${currentLanguage === "en" ? "selected" : ""}>English</option></select></div><div class="glass-select-field"><span>${labels.theme}</span><select data-settings-theme aria-label="${labels.theme}"><option value="light" ${localStorage.getItem("autoneed-theme") !== "dark" ? "selected" : ""}>${labels.light}</option><option value="dark" ${localStorage.getItem("autoneed-theme") === "dark" ? "selected" : ""}>${labels.dark}</option></select></div></section>`);
   panel.querySelector("[data-settings-language]").addEventListener("change", event => {
     if (event.target.value === currentLanguage) return;
     panel.closest(".overlay").remove();
@@ -908,19 +908,31 @@ document.querySelectorAll("[data-settings]").forEach((button) => button.addEvent
 // Admin panel is accessible only via /admin URL — no buttons in header or footer.
 function closeLanguageMenu() {
   document.querySelectorAll(".language-menu").forEach((menu) => menu.remove());
+  document.querySelectorAll("[data-language]").forEach((button) => button.setAttribute("aria-expanded", "false"));
 }
-document.querySelectorAll("[data-language]").forEach((button) => button.addEventListener("click", (event) => {
-  event.stopPropagation();
-  closeLanguageMenu();
-  const menu = document.createElement("div");
-  menu.className = "language-menu";
-  menu.innerHTML = `<button type="button" data-lang="ru" class="${currentLanguage === "ru" ? "active" : ""}">RU — Русский</button><button type="button" data-lang="ky" class="${currentLanguage === "ky" ? "active" : ""}">KY — Кыргызча</button><button type="button" data-lang="en" class="${currentLanguage === "en" ? "active" : ""}">EN — English</button>`;
-  button.parentElement.append(menu);
-  menu.querySelectorAll("[data-lang]").forEach((option) => option.addEventListener("click", (optionEvent) => {
-    optionEvent.stopPropagation();
-    applyLanguage(option.dataset.lang);
-  }));
-}));
+document.querySelectorAll("[data-language]").forEach((button) => {
+  const control = document.createElement("span");
+  control.className = "language-control";
+  button.before(control);
+  control.append(button);
+  button.setAttribute("aria-haspopup", "menu");
+  button.setAttribute("aria-expanded", "false");
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    closeLanguageMenu();
+    const menu = document.createElement("div");
+    menu.className = "language-menu";
+    menu.setAttribute("role", "menu");
+    menu.innerHTML = `<button type="button" role="menuitem" data-lang="ru" class="${currentLanguage === "ru" ? "active" : ""}">RU — Русский</button><button type="button" role="menuitem" data-lang="ky" class="${currentLanguage === "ky" ? "active" : ""}">KY — Кыргызча</button><button type="button" role="menuitem" data-lang="en" class="${currentLanguage === "en" ? "active" : ""}">EN — English</button>`;
+    button.parentElement.append(menu);
+    button.setAttribute("aria-expanded", "true");
+    menu.querySelectorAll("[data-lang]").forEach((option) => option.addEventListener("click", (optionEvent) => {
+      optionEvent.stopPropagation();
+      applyLanguage(option.dataset.lang);
+      closeLanguageMenu();
+    }));
+  });
+});
 document.addEventListener("click", closeLanguageMenu);
 const updateThemeButtons = () => {
   const dark = document.body.classList.contains("dark");
