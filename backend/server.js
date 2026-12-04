@@ -151,7 +151,7 @@ async function verifyUserPassword(user, password) {
 async function sendPasswordResetEmail(email, code) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.AUTH_EMAIL_FROM;
-  if (!apiKey || !from) throw new Error("EMAIL_PROVIDER_NOT_CONFIGURED");
+  if (!apiKey || !from) throw new Error("EMAIL_NOT_CONFIGURED");
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -165,6 +165,8 @@ async function sendPasswordResetEmail(email, code) {
   });
   if (!response.ok) {
     console.error("[Auth email] Provider returned status", response.status);
+    if ([401, 403, 422].includes(response.status)) throw new Error("EMAIL_NOT_CONFIGURED");
+    if (response.status === 429) throw new Error("TRY_LATER");
     throw new Error("EMAIL_DELIVERY_FAILED");
   }
 }
@@ -305,7 +307,9 @@ app.post("/api/auth/password/forgot", async (req, res) => {
     res.json({ ok: true, message: "If that account exists, a code has been sent." });
   } catch (error) {
     console.error("[Auth email] Password reset email could not be sent.");
-    res.status(error.message === "EMAIL_PROVIDER_NOT_CONFIGURED" ? 503 : 502).json({ ok: false, error: error.message === "EMAIL_PROVIDER_NOT_CONFIGURED" ? "EMAIL_NOT_CONFIGURED" : "EMAIL_DELIVERY_FAILED" });
+    const errorCode = ["EMAIL_NOT_CONFIGURED", "TRY_LATER"].includes(error.message) ? error.message : "EMAIL_DELIVERY_FAILED";
+    const status = errorCode === "EMAIL_NOT_CONFIGURED" ? 503 : errorCode === "TRY_LATER" ? 429 : 502;
+    res.status(status).json({ ok: false, error: errorCode });
   }
 });
 
