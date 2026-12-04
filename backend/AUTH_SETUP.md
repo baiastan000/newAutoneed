@@ -16,3 +16,5 @@ AUTH_EMAIL_FROM=AutoNeed <no-reply@your-verified-domain.com>
 ```
 
 Verify the sender domain with Resend before using it. The Vite development server proxies `/api` to the backend on port 3001. For a deployed site, deploy the backend and configure a same-origin `/api` proxy to that backend.
+
+Use a real Resend API key, keep it out of source control, and set both values in the deployed backend's environment as well as local `backend/.env`. For an existing account, the recovery code is delivered to the exact email address entered in the sign-in form; requests for unknown accounts return the same generic confirmation without sending a code.

@@ -438,17 +438,8 @@ footer .brand-svg { width: 68px; height: 66px; }
 .profile-summary small{margin-top:4px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
 .profile-form{margin-top:0}
 .profile-form input[readonly]{opacity:.75;cursor:default}
-.profile-settings{display:grid;gap:10px;margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}
-.profile-settings h3{margin:0 0 2px;font-family:"Playfair Display",serif;font-size:16px}
-.profile-settings label{display:grid;gap:6px;color:var(--muted);font-size:10px}
-.profile-settings select{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font:inherit;font-size:12px}
 .profile-logout{display:block;margin:12px 0 0 auto;padding:8px 12px;border:1px solid var(--line);border-radius:20px;background:transparent;color:var(--muted);cursor:pointer;font-size:11px}
 .profile-logout:hover{border-color:#c97a66;color:#a54736}
-.settings-trigger{display:grid;place-items:center;width:28px;height:30px;padding:0;color:var(--muted)}
-.settings-trigger:hover{color:var(--gold-dark)}
-.settings-trigger svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.standalone-settings{margin-top:18px}
-@media(max-width:760px){.header-tools .settings-trigger{display:grid}}
 
 /* Keep scrolling available while hiding native scrollbar tracks on every page. */
 *,*::before,*::after{scrollbar-width:none!important}

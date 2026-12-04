@@ -688,28 +688,6 @@ function profileNameFromEmail(email) {
     .map(part => part.charAt(0).toLocaleUpperCase() + part.slice(1)).join(" ");
 }
 
-function openSettings() {
-  const labels = {
-    ru: { title:"Настройки", language:"Язык сайта", theme:"Оформление", light:"Светлая", dark:"Тёмная" },
-    ky: { title:"Жөндөөлөр", language:"Сайттын тили", theme:"Көрүнүшү", light:"Жарык", dark:"Караңгы" },
-    en: { title:"Settings", language:"Site language", theme:"Appearance", light:"Light", dark:"Dark" },
-  }[currentLanguage] || { title:"Настройки", language:"Язык сайта", theme:"Оформление", light:"Светлая", dark:"Тёмная" };
-  const panel = openOverlay(`<div class="panel-heading"><div><small>AUTO NEED</small><h2>${labels.title}</h2></div><button class="close-button" data-close aria-label="Close">×</button></div><section class="profile-settings standalone-settings"><div class="glass-select-field"><span>${labels.language}</span><select data-settings-language aria-label="${labels.language}"><option value="ru" ${currentLanguage === "ru" ? "selected" : ""}>Русский</option><option value="ky" ${currentLanguage === "ky" ? "selected" : ""}>Кыргызча</option><option value="en" ${currentLanguage === "en" ? "selected" : ""}>English</option></select></div><div class="glass-select-field"><span>${labels.theme}</span><select data-settings-theme aria-label="${labels.theme}"><option value="light" ${localStorage.getItem("autoneed-theme") !== "dark" ? "selected" : ""}>${labels.light}</option><option value="dark" ${localStorage.getItem("autoneed-theme") === "dark" ? "selected" : ""}>${labels.dark}</option></select></div></section>`);
-  panel.querySelector("[data-settings-language]").addEventListener("change", event => {
-    if (event.target.value === currentLanguage) return;
-    panel.closest(".overlay").remove();
-    applyLanguage(event.target.value);
-    openSettings();
-  });
-  panel.querySelector("[data-settings-theme]").addEventListener("change", event => {
-    const dark = event.target.value === "dark";
-    document.body.classList.toggle("dark", dark);
-    document.documentElement.classList.toggle("dark-preload", dark);
-    localStorage.setItem("autoneed-theme", dark ? "dark" : "light");
-    updateThemeButtons();
-  });
-}
-
 function openAuthV2() {
   const t = authCopy[currentLanguage] || authCopy.ru;
   if (user?.email) {
@@ -913,7 +891,6 @@ document.querySelectorAll("[data-auth]").forEach((button) => button.addEventList
   }
   openAuthV2();
 }));
-document.querySelectorAll("[data-settings]").forEach((button) => button.addEventListener("click", openSettings));
 // Admin panel is accessible only via /admin URL — no buttons in header or footer.
 function closeLanguageMenu() {
   document.querySelectorAll(".language-menu").forEach((menu) => menu.remove());
