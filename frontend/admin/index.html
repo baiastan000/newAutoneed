@@ -103,6 +103,11 @@
     .adm-page-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:24px; }
     .adm-page-heading h1 { margin:0; font-family:"Playfair Display",serif; font-size:clamp(22px,3vw,30px); }
     .adm-page-heading p { margin:5px 0 0; color:var(--muted); font-size:11px; }
+    .adm-category-form { max-width:620px; margin:-8px 0 20px; }
+    .adm-category-form .adm-form-grid { grid-template-columns:minmax(0,1fr) auto; align-items:end; }
+    .adm-category-actions { display:flex; gap:9px; }
+    .adm-category-cancel { height:40px; padding:0 16px; border:1px solid var(--line); border-radius:8px; background:var(--white); color:var(--ink); cursor:pointer; font:inherit; font-size:12px; }
+    @media(max-width:600px) { .adm-category-form .adm-form-grid { grid-template-columns:1fr; } }
     .adm-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
     .adm-stat-card { position:relative; padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--white); }
     .adm-stat-label { color:var(--muted); font-size:9px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; }
@@ -365,8 +370,14 @@
           <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Имя</th><th>Телефон</th><th>Заказы</th><th>Бронирования</th></tr></thead><tbody id="customersTableBody"></tbody></table></div>
         </div>
         <div class="adm-page" id="page-categories">
-          <div class="adm-page-heading"><div><h1 id="categoriesHeading">Категории</h1><p>Количество товаров в каждой категории</p></div></div>
-          <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Категория</th><th>Товаров</th></tr></thead><tbody id="categoriesTableBody"></tbody></table></div>
+          <div class="adm-page-heading"><div><h1 id="categoriesHeading">Категориялар</h1><p id="categoriesDescription">Ар бир категориядагы товарлардын саны</p></div><button class="adm-submit-btn" id="addCategoryBtn" type="button" aria-controls="categoryForm" aria-expanded="false">+ Категория кошуу</button></div>
+          <form class="adm-card adm-category-form" id="categoryForm" hidden>
+            <div class="adm-form-grid">
+              <label class="adm-label"><span id="categoryNameLabel">Категориянын аталышы</span><input id="categoryName" name="categoryName" maxlength="60" autocomplete="off" required></label>
+              <div class="adm-category-actions"><button class="adm-submit-btn" id="saveCategoryBtn" type="submit">Сактоо</button><button class="adm-category-cancel" id="cancelCategoryBtn" type="button">Жокко чыгаруу</button></div>
+            </div>
+          </form>
+          <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th id="categoryNameHeading">Категория</th><th id="categoryCountHeading">Товаров</th></tr></thead><tbody id="categoriesTableBody"></tbody></table></div>
         </div>
                 <div class="adm-page" id="page-reviews"><div class="adm-page-heading"><div><h1 id="reviewsHeading">Отзывы</h1><p>Отзывы покупателей о товарах</p></div></div><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Товар</th><th>Покупатель</th><th>Оценка</th><th>Отзыв</th><th>Дата</th></tr></thead><tbody id="reviewsTableBody"></tbody></table></div></div>
         <div class="adm-page" id="page-notifications"><div class="adm-page-heading"><div><h1 id="notificationsHeading">Уведомления</h1><p>Новые события в магазине</p></div></div><div class="adm-stats" id="notificationsStats"></div><div class="adm-card"><h3>Последние заказы</h3><div id="notificationsRecent"></div></div></div>
@@ -417,6 +428,11 @@
     adminCopy.ru.customers="Клиенты"; adminCopy.ru.categories="Категории"; adminCopy.ru.reviews="Отзывы"; adminCopy.ru.notifications="Уведомления"; adminCopy.ru.settings="Настройки";
     adminCopy.ky.customers="Кардарлар"; adminCopy.ky.categories="Категориялар"; adminCopy.ky.reviews="Пикирлер"; adminCopy.ky.notifications="Билдирмелер"; adminCopy.ky.settings="Жөндөөлөр";
     adminCopy.en.customers="Customers"; adminCopy.en.categories="Categories"; adminCopy.en.reviews="Reviews"; adminCopy.en.notifications="Notifications"; adminCopy.en.settings="Settings";
+    const categoryCopy={
+      ky:{heading:"Категориялар",description:"Ар бир категориядагы товарлардын саны",add:"Категория кошуу",name:"Категориянын аталышы",placeholder:"Мисалы, кузов тетиктери",save:"Сактоо",cancel:"Жокко чыгаруу",column:"Категория",count:"Товарлар",added:"Категория кошулду",duplicate:"Мындай категория бар",required:"Категориянын атын жазыңыз",saveFailed:"Категорияны сактоо мүмкүн болгон жок"},
+      ru:{heading:"Категории",description:"Количество товаров в каждой категории",add:"Добавить категорию",name:"Название категории",placeholder:"Например, детали кузова",save:"Сохранить",cancel:"Отмена",column:"Категория",count:"Товаров",added:"Категория добавлена",duplicate:"Такая категория уже существует",required:"Введите название категории",saveFailed:"Не удалось сохранить категорию"},
+      en:{heading:"Categories",description:"Number of products in each category",add:"Add category",name:"Category name",placeholder:"For example, body parts",save:"Save",cancel:"Cancel",column:"Category",count:"Products",added:"Category added",duplicate:"This category already exists",required:"Enter a category name",saveFailed:"Could not save the category"}
+    };
     function applyAdminLanguage(lang=localStorage.getItem("autoneed-language")||"ru"){
       const selected=adminCopy[lang]?lang:"ru",t=adminCopy[selected];localStorage.setItem("autoneed-language",selected);document.documentElement.lang=selected;
       document.getElementById("adminLanguage").value=selected;
@@ -425,7 +441,7 @@
       document.querySelectorAll("#view-dashboard .adm-nav-item[data-page]").forEach(btn=>{const icon=btn.querySelector(".adm-nav-icon").outerHTML;btn.innerHTML=icon+`<span>${t[btn.dataset.page]||btn.dataset.page}</span>`;});
       const set=(selector,value)=>{const el=document.querySelector(`#view-dashboard ${selector}`);if(el)el.textContent=value;};
       set("#page-dashboard .adm-page-heading h1",t.dashboard);set("#page-dashboard .adm-page-heading p",t.dashboardDesc);set("#page-dashboard .adm-chart-card:first-child h3",t.ordersDynamics);set("#page-dashboard .adm-chart-card:first-child p",t.last7Orders);set("#page-dashboard .adm-chart-card:last-child h3",t.productTypes);set("#page-dashboard .adm-chart-card:last-child p",t.byCategory);set("#page-dashboard .adm-card h3",t.recentProducts);set("#page-products .adm-page-heading h1",t.products);set("#page-products .adm-page-heading p",t.productManage);set("#formTitle",t.newProduct);set("#page-orders .adm-page-heading h1",t.orders);set("#page-bookings .adm-page-heading h1",t.bookings);set("#customersHeading",t.customers);set("#categoriesHeading",t.categories);set("#reviewsHeading",t.reviews);set("#notificationsHeading",t.notifications);set("#settingsHeading",t.settings);document.getElementById("settingsLanguage").value=selected;
-      dashboardThemeBtn.setAttribute("aria-label",t.theme);window.AdminI18n?.apply(selected);window.AdminSecurity?.applyLanguage(selected);renderDashboard();
+      dashboardThemeBtn.setAttribute("aria-label",t.theme);window.AdminI18n?.apply(selected);window.AdminSecurity?.applyLanguage(selected);applyCategoryLanguage(selected);renderDashboard();
     }
 
     // ── Theme ──
@@ -652,6 +668,13 @@
     const money = n => `${new Intl.NumberFormat("ru-RU").format(n)} сом`;
     const esc   = s => String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     const CAT   = {brakes:"Тормоз системасы",electrical:"Электрика",consumables:"Расходники",suspension:"Подвеска",engine:"Кыймылдаткыч"};
+    const DEFAULT_CATEGORIES=[
+      {key:"brakes",labels:{ky:"Тормоз системасы",ru:"Тормозная система",en:"Brakes"},color:"#dc6224"},
+      {key:"electrical",labels:{ky:"Электрика",ru:"Электрика",en:"Electrical"},color:"#7787aa"},
+      {key:"consumables",labels:{ky:"Чыгымдалуучу тетиктер",ru:"Расходные материалы",en:"Consumables"},color:"#8b9b61"},
+      {key:"suspension",labels:{ky:"Асма",ru:"Подвеска",en:"Suspension"},color:"#d17957"},
+      {key:"engine",labels:{ky:"Кыймылдаткыч",ru:"Двигатель",en:"Engine"},color:"#a98ab5"}
+    ];
     const BASE  = [
       {id:"p8",name:"Тормозной диск Brembo",sku:"BR-2246",category:"brakes",price:5340,compatibility:"Toyota Corolla, Camry",image:"https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=200&q=80"},
       {id:"p4",name:"Свечи зажигания NGK Laser",sku:"EL-7710",category:"electrical",price:2150,compatibility:"Hyundai Solaris, Kia Rio",image:"https://images.unsplash.com/photo-1600661653561-629509216228?auto=format&fit=crop&w=200&q=80"},
@@ -665,7 +688,59 @@
     let adminProducts = LS.get("autoneed-admin-products",[]);
     if (!Array.isArray(adminProducts)) adminProducts = [];
     const saveAP = () => LS.put("autoneed-admin-products", adminProducts);
+    let adminCategories=LS.get("autoneed-categories",[]);
+    if(!Array.isArray(adminCategories))adminCategories=[];
+    adminCategories=adminCategories.filter(category=>category&&typeof category.key==="string"&&typeof category.label==="string");
+    const categoryUi=()=>categoryCopy[localStorage.getItem("autoneed-language")]||categoryCopy.ru;
+    const getCategories=()=>[...DEFAULT_CATEGORIES,...adminCategories];
+    function getCategoryLabel(key,lang=localStorage.getItem("autoneed-language")||"ru"){
+      const category=getCategories().find(item=>item.key===key);
+      return category?.labels?.[lang]||category?.label||CAT[key]||key;
+    }
+    function renderCategorySelect(selectedValue){
+      const select=document.getElementById("fCategory");if(!select)return;
+      const current=selectedValue??select.value,categories=getCategories();
+      select.innerHTML=categories.map(category=>`<option data-no-i18n value="${esc(category.key)}">${esc(getCategoryLabel(category.key))}</option>`).join("");
+      select.closest(".glass-select")?.setAttribute("data-no-i18n","");
+      select.value=categories.some(category=>category.key===current)?current:(categories[0]?.key||"");
+      select.dispatchEvent(new Event("change",{bubbles:true}));
+    }
+    function applyCategoryLanguage(lang){
+      const copy=categoryCopy[lang]||categoryCopy.ru;
+      document.getElementById("categoriesHeading").textContent=copy.heading;
+      document.getElementById("categoriesDescription").textContent=copy.description;
+      document.getElementById("addCategoryBtn").textContent=`+ ${copy.add}`;
+      document.getElementById("categoryNameLabel").textContent=copy.name;
+      document.getElementById("categoryName").placeholder=copy.placeholder;
+      document.getElementById("saveCategoryBtn").textContent=copy.save;
+      document.getElementById("cancelCategoryBtn").textContent=copy.cancel;
+      document.getElementById("categoryNameHeading").textContent=copy.column;
+      document.getElementById("categoryCountHeading").textContent=copy.count;
+      const shareHeading=document.getElementById("categoryShareHeading");if(shareHeading)shareHeading.textContent=categoryCopy[lang]?.share||"";
+      renderCategorySelect();renderCategories();
+    }
+    function persistAdminCategories(categories){
+      try{localStorage.setItem("autoneed-categories",JSON.stringify(categories));return true;}
+      catch(error){console.error("Could not save admin categories:",error);return false;}
+    }
     function showToast(msg){ const el=document.createElement("div"); el.className="adm-toast"; el.textContent=msg; document.body.append(el); setTimeout(()=>el.remove(),2800); }
+    const categoryForm=document.getElementById("categoryForm");
+    const addCategoryBtn=document.getElementById("addCategoryBtn");
+    const closeCategoryForm=()=>{categoryForm.hidden=true;addCategoryBtn.setAttribute("aria-expanded","false");categoryForm.reset();};
+    addCategoryBtn.addEventListener("click",()=>{categoryForm.hidden=!categoryForm.hidden;addCategoryBtn.setAttribute("aria-expanded",String(!categoryForm.hidden));if(!categoryForm.hidden)document.getElementById("categoryName").focus();});
+    document.getElementById("cancelCategoryBtn").addEventListener("click",closeCategoryForm);
+    categoryForm.addEventListener("submit",event=>{
+      event.preventDefault();
+      const copy=categoryUi(),label=document.getElementById("categoryName").value.trim();
+      if(!label){showToast(copy.required);return;}
+      const normalized=label.normalize("NFKC").toLowerCase();
+      const reserved=["Все запчасти","Бардык тетиктер","All parts"];
+      const exists=reserved.some(name=>name.toLowerCase()===normalized)||getCategories().some(category=>(category.labels?Object.values(category.labels):[category.label]).some(name=>String(name||"").trim().normalize("NFKC").toLowerCase()===normalized));
+      if(exists){showToast(copy.duplicate);return;}
+      const next=[...adminCategories,{key:`custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`,label}];
+      if(!persistAdminCategories(next)){showToast(copy.saveFailed);return;}
+      adminCategories=next;closeCategoryForm();renderCategorySelect();renderCategories();renderDashboard();showToast(copy.added);
+    });
 
     async function renderDashboard(){
       const [orders]=await Promise.all([loadAdminOrders()]);
@@ -681,16 +756,16 @@
       const max=Math.max(4,...counts),x0=34,x1=520,y0=18,y1=164,w=x1-x0,h=y1-y0,points=counts.map((n,i)=>`${(x0+w*i/6).toFixed(1)},${(y1-n/max*h).toFixed(1)}`);
       document.getElementById("ordersWeekTotal").textContent=counts.reduce((a,b)=>a+b,0);
       document.getElementById("ordersChart").innerHTML=`<svg class="adm-chart-svg" viewBox="0 0 540 202" role="img" aria-label="Заказдар, акыркы жети күн">${[0,.5,1].map(t=>{const y=y1-h*t;return `<line class="adm-chart-grid" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/><text class="adm-chart-label" x="4" y="${y+3}">${Math.round(max*t)}</text>`;}).join("")}<polyline points="${points.join(" ")}" fill="none" stroke="var(--gold-dark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${days.map((d,i)=>`<text class="adm-chart-label" text-anchor="middle" x="${x0+w*i/6}" y="190">${d.toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"})}</text>`).join("")}</svg>`;
-      const products=[...BASE,...adminProducts],categories=[{key:"brakes",label:"Тормоз системасы",color:"#dc6224"},{key:"electrical",label:"Электрика",color:"#7787aa"},{key:"consumables",label:"Расходниктер",color:"#8b9b61"},{key:"suspension",label:"Подвеска",color:"#d17957"},{key:"engine",label:"Кыймылдаткыч",color:"#a98ab5"}].map(c=>({...c,value:products.filter(p=>p.category===c.key).length}));
+      const products=[...BASE,...adminProducts],colors=["#dc6224","#7787aa","#8b9b61","#d17957","#a98ab5"],categories=getCategories().map((category,index)=>({...category,label:getCategoryLabel(category.key),color:category.color||colors[index%colors.length],value:products.filter(p=>p.category===category.key).length}));
       const total=categories.reduce((a,c)=>a+c.value,0)||1,circ=2*Math.PI*43;let offset=0;
       document.getElementById("categoryChart").innerHTML=`<circle class="adm-donut-track" cx="60" cy="60" r="43"/>${categories.filter(c=>c.value).map(c=>{const length=c.value/total*circ,s=`<circle class="adm-donut-segment" cx="60" cy="60" r="43" stroke="${c.color}" stroke-dasharray="${Math.max(0,length-3)} ${circ-length+3}" stroke-dashoffset="${-offset}"/>`;offset+=length;return s;}).join("")}<text x="60" y="57" text-anchor="middle" fill="var(--ink)" style="font:700 19px 'Playfair Display',serif;transform:rotate(90deg);transform-origin:60px 60px">${products.length}</text>`;
-      document.getElementById("categoryLegend").innerHTML=categories.filter(c=>c.value).map(c=>`<div class="adm-legend-item"><span class="adm-legend-dot" style="background:${c.color}"></span>${c.label}<strong>${c.value}</strong></div>`).join("");
+      document.getElementById("categoryLegend").innerHTML=categories.filter(c=>c.value).map(c=>`<div class="adm-legend-item"><span class="adm-legend-dot" style="background:${c.color}"></span><span data-no-i18n>${esc(c.label)}</span><strong>${c.value}</strong></div>`).join("");
     }
 
     function renderProductsTable(){
       const tbody=document.getElementById("productsTableBody");
       const all=[...adminProducts.map(p=>({...p,_s:"admin"})),...BASE.map(p=>({...p,_s:"catalog"}))];
-      tbody.innerHTML=all.map(p=>`<tr><td><div class="adm-product-cell"><img class="adm-product-thumb" src="${esc(p.image||"")}" alt="" onerror="this.src='https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=100&q=70'"><div><div class="adm-product-name">${esc(p.name)}</div><div class="adm-product-sku">${esc(p.sku)}</div></div></div></td><td><span class="adm-cat-badge">${esc(CAT[p.category]||p.category)}</span></td><td class="adm-price-cell">${money(p.price)}</td><td style="color:var(--muted);font-size:11px">${esc(p.compatibility||"—")}</td><td><span class="adm-source-badge ${p._s}">${p._s==="admin"?"ADMIN":"BASE"}</span></td><td><div class="adm-action-row">${p._s==="admin"?`<button class="adm-edit-btn" data-edit="${esc(p.id)}">✎</button><button class="adm-del-btn" data-del="${esc(p.id)}">✕</button>`:`<span style="color:var(--muted);font-size:10px">базалык</span>`}</div></td></tr>`).join("");
+      tbody.innerHTML=all.map(p=>`<tr><td><div class="adm-product-cell"><img class="adm-product-thumb" src="${esc(p.image||"")}" alt="" onerror="this.src='https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=100&q=70'"><div><div class="adm-product-name">${esc(p.name)}</div><div class="adm-product-sku">${esc(p.sku)}</div></div></div></td><td><span class="adm-cat-badge" data-no-i18n>${esc(getCategoryLabel(p.category))}</span></td><td class="adm-price-cell">${money(p.price)}</td><td style="color:var(--muted);font-size:11px">${esc(p.compatibility||"—")}</td><td><span class="adm-source-badge ${p._s}">${p._s==="admin"?"ADMIN":"BASE"}</span></td><td><div class="adm-action-row">${p._s==="admin"?`<button class="adm-edit-btn" data-edit="${esc(p.id)}">✎</button><button class="adm-del-btn" data-del="${esc(p.id)}">✕</button>`:`<span style="color:var(--muted);font-size:10px">базалык</span>`}</div></td></tr>`).join("");
       tbody.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>deleteProduct(b.dataset.del)));
       tbody.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>enterEditMode(adminProducts.find(p=>p.id===b.dataset.edit))));
     }
@@ -708,7 +783,7 @@
     document.getElementById("cancelEditBtn").addEventListener("click",cancelEditMode);
     async function renderOrders(){const o=await loadAdminOrders();document.getElementById("ordersTableBody").innerHTML=o.length?[...o].reverse().map(r=>`<tr><td style="font-weight:700">#${esc(r.number)}</td><td><div style="font-weight:600">${esc(r.name)}</div><div style="color:var(--muted);font-size:10px">${esc(r.phone||"")}</div></td><td style="color:var(--muted);font-size:11px">${(Array.isArray(r.items)?r.items:[]).map(i=>esc(`${i.name||i.id} ×${i.qty}`)).join(", ")}</td><td class="adm-price-cell">${money(r.total)}</td><td style="color:var(--muted);font-size:10px">${r.created?new Date(r.created).toLocaleDateString("ru-RU"):"—"}</td></tr>`).join(""):`<tr><td colspan="5"><div class="adm-empty">Заказдар жок</div></td></tr>`;}
     async function renderCustomers(){const orders=await loadAdminOrders(),bookings=LS.get("autoneed-bookings",[]),people=new Map();for(const [rows,type] of [[orders,"orders"],[Array.isArray(bookings)?bookings:[],"bookings"]])for(const row of rows||[]){const phone=String(row.phone||"").trim(),name=String(row.name||"—").trim(),key=phone||name;if(!key)continue;const person=people.get(key)||{name,phone,orders:0,bookings:0};person[type]++;people.set(key,person);}const tbody=document.getElementById("customersTableBody");tbody.innerHTML=people.size?[...people.values()].map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.phone||"—")}</td><td>${p.orders}</td><td>${p.bookings}</td></tr>`).join(""):`<tr><td colspan="4"><div class="adm-empty">Пока нет клиентов</div></td></tr>`;}
-    function renderCategories(){const products=[...BASE,...adminProducts],labels={brakes:"Тормозная система",electrical:"Электрика",consumables:"Расходные материалы",suspension:"Подвеска",engine:"Двигатель"};document.getElementById("categoriesTableBody").innerHTML=Object.entries(labels).map(([key,label])=>`<tr><td>${label}</td><td>${products.filter(p=>p.category===key).length}</td></tr>`).join("");}
+    function renderCategories(){const products=[...BASE,...adminProducts];document.getElementById("categoriesTableBody").innerHTML=getCategories().map(category=>`<tr><td><strong data-no-i18n>${esc(getCategoryLabel(category.key))}</strong></td><td>${products.filter(p=>p.category===category.key).length}</td></tr>`).join("");}
     function renderReviews(){const reviews=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key?.startsWith("autoneed-reviews-"))continue;try{const productId=key.slice("autoneed-reviews-".length);for(const r of JSON.parse(localStorage.getItem(key)||"[]")){reviews.push({...r,productId});}}catch{}}const rows=reviews.sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));document.getElementById("reviewsTableBody").innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.productName||r.productId)}</td><td>${esc(r.name||r.email||"—")}</td><td>${"★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))}</td><td>${esc(r.text||"")}</td><td>${r.createdAt?new Date(r.createdAt).toLocaleDateString("ru-RU"):"—"}</td></tr>`).join(""):`<tr><td colspan="5"><div class="adm-empty">Пока нет отзывов</div></td></tr>`;}
     async function renderNotifications(){const orders=await loadAdminOrders(),bookings=LS.get("autoneed-bookings",[]),rows=Array.isArray(bookings)?bookings:[];document.getElementById("notificationsStats").innerHTML=[{label:"Всего заказов",value:orders.length,icon:"▤"},{label:"Всего бронирований",value:rows.length,icon:"◷"},{label:"Активных бронирований",value:rows.filter(b=>Number(b.until)>Date.now()).length,icon:"●"}].map(x=>`<div class="adm-stat-card"><div class="adm-stat-label">${x.label}</div><strong class="adm-stat-val">${x.value}</strong><span class="adm-stat-icon">${x.icon}</span></div>`).join("");document.getElementById("notificationsRecent").innerHTML=orders.length?[...orders].reverse().slice(0,5).map(o=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><strong>#${esc(o.number||"—")} · ${esc(o.name||"—")}</strong><div style="color:var(--muted);font-size:11px">${esc(o.phone||"")} · ${o.created?new Date(o.created).toLocaleDateString("ru-RU"):""}</div></div>`).join(""):`<div class="adm-empty">Новых заказов пока нет</div>`;}
     function renderBookings(){const saved=LS.get("autoneed-bookings",[]),bk=Array.isArray(saved)?saved:[];document.getElementById("bookingsTableBody").innerHTML=bk.length?[...bk].reverse().map(b=>{const active=Number(b.until)>Date.now();return`<tr><td style="font-weight:600">${esc(b.name||b.id)}</td><td>${esc(b.phone||"—")}</td><td style="color:var(--muted);font-size:10px">${isNaN(b.until)?"—":new Date(Number(b.until)).toLocaleString("ru-RU")}</td><td><span style="padding:3px 10px;border-radius:12px;font-size:9px;font-weight:700;background:${active?"#e9f3e0":"var(--soft)"};color:${active?"#668043":"var(--muted)"}">${active?"АКТИВДҮҮ":"АЯКТАДЫ"}</span></td></tr>`;}).join(""):`<tr><td colspan="4"><div class="adm-empty">Брондор жок</div></td></tr>`;}

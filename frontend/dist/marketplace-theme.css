@@ -777,3 +777,36 @@ body:not(.dark) .glass-select-menu--portal {
 body:not(.dark) .glass-select-option { color:var(--ink); }
 body:not(.dark) .glass-select-option[aria-selected="true"],
 body:not(.dark) .glass-select-option:focus-visible { background:var(--soft); color:var(--ink); }
+
+body:not(.dark) {
+  --glass-panel:rgba(255,255,255,.94);
+  --glass-border:rgba(23,37,54,.12);
+  --glass-shadow:0 10px 24px rgba(23,37,54,.1);
+  --glass-text:#172536;
+  --glass-accent:#f07836;
+  --glass-hover:rgba(23,37,54,.06);
+}
+body.dark {
+  --glass-panel:rgba(21,37,53,.96);
+  --glass-border:rgba(148,179,202,.18);
+  --glass-shadow:0 12px 32px rgba(0,0,0,.4);
+  --glass-text:#edf5fc;
+  --glass-accent:#ff7a36;
+  --glass-hover:rgba(255,255,255,.07);
+}
+html[data-page="profile"] body:not(.dark) .account-form input,
+html[data-page="profile"] body:not(.dark) .account-address-form input {
+  background:#fff;
+  color:#172536;
+}
+.theme-button svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+@media(max-width:900px) {
+  html[data-page] .feature-strip { width:calc(100% - 28px); }
+}
+@media(max-width:760px) {
+  html[data-page] .feature-strip>div:last-child { display:flex; }
+  html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea { font-size:16px!important; }
+}

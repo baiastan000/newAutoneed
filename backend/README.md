@@ -16,9 +16,15 @@ PORT=3001
 FRONTEND_URL=http://localhost:5173
 ```
 
-`DATABASE_URL` ичинде Supabase долбоорунун PostgreSQL connection string'ин колдонуңуз (Supabase → **Connect** → **Session pooler** же **Direct connection**). Сервер башталганда `backend/schema.sql` керектүү `public.users` жана `public.orders` таблицаларын автоматтык түзөт. Учурдагы `backend/data/users.json` жана `backend/data/orders.json` маалыматтары биринчи баштоодо базага импорттолот; JSON файлдар өзгөртүлбөйт. Таблицалар RLS менен түзүлөт, кардар колдонмосу Supabaseке түз эмес, backend аркылуу кайрылат.
+`DATABASE_URL` ичинде Supabase долбоорунун PostgreSQL connection string'ин колдонуңуз (Supabase → **Connect** → **Session pooler** же **Direct connection**). Сервер башталганда `backend/schema.sql` керектүү `public.users`, `public.orders`, `public.categories` жана `public.products` таблицаларын автоматтык түзөт. Учурдагы `backend/data/users.json` жана `backend/data/orders.json` маалыматтары биринчи баштоодо базага импорттолот; JSON файлдар өзгөртүлбөйт. Таблицалар RLS менен түзүлөт, кардар колдонмосу Supabaseке түз эмес, backend аркылуу кайрылат.
 
 Connection string'ди же башка сырларды репозиторийге кошпоңуз. Production'до `DATABASE_URL` маанисин backend хосттун environment variables бөлүмүнө кошуңуз.
+
+## Auto Need AI жардамчысы
+
+Google AI Studio'до API key түзүп, аны `backend/.env` файлына `GEMINI_API_KEY` катары кошуңуз. Production'до ошол ачкычты backend хосттун environment variables бөлүмүнө кошуңуз. Ачкычты frontend же Vercel'деги `VITE_` өзгөрмөлөрүнө кошпоңуз.
+
+Чат `/api/ai/chat` endpoint'и аркылуу иштейт. Суроо жана акыркы 10га чейинки сүйлөшүү билдирүүсү Gemini'ге жөнөтүлөт; system instruction жардамчыны Auto Need темасы жана кыргыз тили менен чектейт. Күндүк 50 суроо чеги браузердин `localStorage` сактагычында эсептелет жана күн алмашканда жаңыланат. Бул браузер деңгээлиндеги чектөө; сактагычты тазалоо эсептегичти кайра баштайт.
 
 Администратордун баштапкы email жана паролу `ADMIN_EMAIL`/`ADMIN_LOGIN` жана `ADMIN_PASSWORD` маанилеринен биринчи жолу гана `admin_credentials` таблицасына хештелип сакталат. Андан кийин админ-панелдеги **Жөндөөлөр → Коопсуздук жана профиль** бөлүмүнөн аларды өзгөртсө болот; базага сакталган эсептик маалыматтар `.env` маанилеринен артыкчылыктуу.
 
@@ -42,6 +48,7 @@ npm start      # production
 
 | Method | URL | Максат |
 |--------|-----|--------|
+| POST | /api/ai/chat | Auto Need AI жардамчысына суроо жөнөтүү |
 | POST | /api/admin/login | Логин текшерүү → Telegram'га OTP жөнөтүү |
 | POST | /api/admin/verify | OTP ырастоо (`code` жана login жооп берген `challengeId`) |
 | GET  | /api/health | Сервер иштеп жатабы |

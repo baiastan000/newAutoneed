@@ -57,6 +57,7 @@
 
   function translateNode(node) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
+    if (node.parentElement?.closest("[data-no-i18n],option,.glass-select-value")) return;
     const value = originals.get(node) ?? node.nodeValue;
     if (!originals.has(node)) originals.set(node, value);
     const clean = value.trim();

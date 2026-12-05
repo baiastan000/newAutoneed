@@ -222,6 +222,41 @@ for (const language of Object.keys(profileTranslations)) Object.assign(translati
 
 let currentLanguage = localStorage.getItem("autoneed-language") || "ru";
 
+Object.assign(translations.ky, {
+  "Разделы": "Бөлүмдөр",
+  "Категории запчастей": "Тетиктердин категориялары",
+  "Наш адрес": "Дарегибиз",
+  "Открыть в 2GIS ↗": "2GIS'те ачуу ↗",
+  "Разделы сайта": "Сайттын бөлүмдөрү",
+  "Категории каталога": "Каталог категориялары"
+});
+Object.assign(translations.en, {
+  "Разделы": "Sections",
+  "Категории запчастей": "Parts categories",
+  "Наш адрес": "Our address",
+  "Открыть в 2GIS ↗": "Open in 2GIS ↗",
+  "Разделы сайта": "Site sections",
+  "Категории каталога": "Catalog categories",
+  "Бишкек, ул. Киевская 115": "Bishkek, 115 Kievskaya St",
+  "Пн–Сб · 09:00–19:00": "Mon–Sat · 09:00–19:00"
+});
+Object.assign(translations.ky, {
+  "ИИ-помощник Auto Need": "Auto Need AI жардамчысы",
+  "Отвечаю только на кыргызском": "Жооптор жалаң кыргыз тилинде",
+  "Напишите ваш вопрос...": "Сурооңузду жазыңыз...",
+  "Открыть чат с AI": "AI жардамчыны ачуу",
+  "Закрыть чат": "Чатты жабуу",
+  "Ваш вопрос": "Сурооңуз"
+});
+Object.assign(translations.en, {
+  "ИИ-помощник Auto Need": "Auto Need AI assistant",
+  "Отвечаю только на кыргызском": "Replies in Kyrgyz only",
+  "Напишите ваш вопрос...": "Type your question...",
+  "Открыть чат с AI": "Open AI chat",
+  "Закрыть чат": "Close chat",
+  "Ваш вопрос": "Your question"
+});
+
 function translateText(text) {
   const source = String(text ?? "");
   const key = source.trim();
@@ -281,6 +316,7 @@ function applyLanguage(lang) {
     el.setAttribute("aria-label", translateText(el.dataset.originalAria));
   });
   filterProducts();
+  updateAiChatQuota();
   document.documentElement.classList.remove("language-pending");
   closeLanguageMenu();
 }
@@ -296,13 +332,22 @@ const BASE_PRODUCTS = [
   {id:"p6",name:"Комплект ремня ГРМ Gates",category:"Двигатель",price:7980,rating:0,reviews:0,image:"https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=480&q=70",description:"Комплект для точной синхронизации двигателя: ремень, ролики и крепёж.",compatibility:"Hyundai Tucson, Elantra"}
 ];
 
-// Merge admin-added products from /admin panel with the base catalog.
-// Admin products are stored under "autoneed-admin-products" key.
-// Category mapping: admin panel uses English slugs, app.js uses Russian names.
+// Merge admin-added products and custom categories with the storefront catalog.
+// Both are stored in localStorage so the admin and storefront stay in sync.
 const CATEGORY_SLUG_TO_RU = {
   brakes: "Тормозная система", electrical: "Электрика",
   consumables: "Расходники", suspension: "Подвеска", engine: "Двигатель"
 };
+function loadAdminCategories() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("autoneed-categories") || "[]");
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(category => category && typeof category.key === "string" && typeof category.label === "string");
+  } catch { return []; }
+}
+const adminCategories = loadAdminCategories();
+const customCategoryLabels = new Map(adminCategories.map(category => [category.key, category.label]));
+const categoryLabel = key => customCategoryLabels.get(key) || CATEGORY_SLUG_TO_RU[key] || key || "Расходники";
 function loadAdminProducts() {
   try {
     const saved = JSON.parse(localStorage.getItem("autoneed-admin-products") || "[]");
@@ -310,7 +355,7 @@ function loadAdminProducts() {
     return saved.map(p => ({
       id:          p.id,
       name:        p.name || "",
-      category:    CATEGORY_SLUG_TO_RU[p.category] || p.category || "Расходники",
+      category:    categoryLabel(p.category),
       price:       Number(p.price) || 0,
       rating:      Number(p.rating) || 0,
       reviews:     Number(p.baseReviews) || 0,
@@ -324,7 +369,7 @@ function loadAdminProducts() {
 }
 // Live-merged array: admin products shown first so they appear at top of catalog
 const products = [...loadAdminProducts(), ...BASE_PRODUCTS];
-const categories = ["Все запчасти","Тормозная система","Электрика","Расходники","Подвеска","Двигатель"];
+const categories = [...new Set(["Все запчасти","Тормозная система","Электрика","Расходники","Подвеска","Двигатель",...adminCategories.map(category => category.label)])];
 const page = document.documentElement.dataset.page;
 const get = (key, fallback) => { try { return JSON.parse(localStorage.getItem(`autoneed-${key}`)) ?? fallback; } catch { return fallback; } };
 const put = (key, value) => localStorage.setItem(`autoneed-${key}`, JSON.stringify(value));
@@ -333,7 +378,10 @@ let wishlist = get("wishlist", []);
 let user = get("user", null);
 let bookings = get("bookings", []);
 let filteredProducts = [...products];
-let activeCategory = "Все запчасти";
+const requestedCategory = new URLSearchParams(location.search).get("category");
+let activeCategory = Object.prototype.hasOwnProperty.call(CATEGORY_SLUG_TO_RU, requestedCategory)
+  ? CATEGORY_SLUG_TO_RU[requestedCategory]
+  : "Все запчасти";
 
 function getProductStats(product) {
   const reviews = get(`reviews-${product.id}`, []);
@@ -401,7 +449,13 @@ function renderProducts(append = false) {
 function renderCategories() {
   const host = document.querySelector("[data-categories]");
   if (!host) return;
-  host.innerHTML = categories.map((category) => `<button class="${activeCategory === category ? "active" : ""}" data-category="${category}">${translateText(category)}</button>`).join("");
+  host.replaceChildren(...categories.map(category => {
+    const button = document.createElement("button");
+    button.className = activeCategory === category ? "active" : "";
+    button.dataset.category = category;
+    button.textContent = translateText(category);
+    return button;
+  }));
   if (!host.dataset.handlersBound) {
     host.dataset.handlersBound = "true";
     host.addEventListener("click", (event) => {
@@ -456,7 +510,7 @@ function openProduct(id) {
   const reviewRows = userReviews.length
     ? userReviews.slice().reverse().map((review) => `<div class="review-row"><strong>${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}</strong><p>${review.text}</p></div>`).join("")
     : `<div class="empty-review">${translateText("Пока нет отзывов")}</div>`;
-  const panel = openOverlay(`<div class="panel-heading"><div><small>${translateText(product.category)} · ${product.id.toUpperCase()}</small><h2>${translateText("О товаре")}</h2></div><button class="close-button" data-close>×</button></div><div class="product-detail"><img class="detail-image" src="${product.image}" alt="${translateText(product.name)}"><div class="detail-copy"><h2>${translateText(product.name)}</h2><div class="detail-price">${money(product.price)}</div><p>${translateText(product.description)}</p><p><strong>${translateText("Совместимость")}:</strong> ${product.compatibility}</p><div class="detail-actions"><button class="gold-button" data-modal-add>${translateText("В корзину")}</button><button class="outline-button" data-modal-reserve>${translateText("Забронировать")}</button></div></div><section class="reviews"><h3>${translateText("Отзывы")} (${stats.reviews})</h3><p class="muted">${translateText("Средняя оценка")}: <span class="stars">${"★".repeat(Math.round(stats.rating))}${"☆".repeat(5 - Math.round(stats.rating))}</span> ${stats.rating.toFixed(1)}</p><div class="review-list">${reviewRows}</div><form class="review-input" data-review-form><div class="review-stars" aria-label="${translateText("Оценка")}"><button type="button" data-rating="1">☆</button><button type="button" data-rating="2">☆</button><button type="button" data-rating="3">☆</button><button type="button" data-rating="4">☆</button><button type="button" data-rating="5">☆</button></div><input name="review" placeholder="${translateText("Поделитесь впечатлениями...")}" required><button class="gold-button">${translateText("Отправить")}</button></form></section></div>`);
+  const panel = openOverlay(`<div class="panel-heading"><div><small>${escapeHtml(translateText(product.category))} · ${product.id.toUpperCase()}</small><h2>${translateText("О товаре")}</h2></div><button class="close-button" data-close>×</button></div><div class="product-detail"><img class="detail-image" src="${product.image}" alt="${translateText(product.name)}"><div class="detail-copy"><h2>${translateText(product.name)}</h2><div class="detail-price">${money(product.price)}</div><p>${translateText(product.description)}</p><p><strong>${translateText("Совместимость")}:</strong> ${product.compatibility}</p><div class="detail-actions"><button class="gold-button" data-modal-add>${translateText("В корзину")}</button><button class="outline-button" data-modal-reserve>${translateText("Забронировать")}</button></div></div><section class="reviews"><h3>${translateText("Отзывы")} (${stats.reviews})</h3><p class="muted">${translateText("Средняя оценка")}: <span class="stars">${"★".repeat(Math.round(stats.rating))}${"☆".repeat(5 - Math.round(stats.rating))}</span> ${stats.rating.toFixed(1)}</p><div class="review-list">${reviewRows}</div><form class="review-input" data-review-form><div class="review-stars" aria-label="${translateText("Оценка")}"><button type="button" data-rating="1">☆</button><button type="button" data-rating="2">☆</button><button type="button" data-rating="3">☆</button><button type="button" data-rating="4">☆</button><button type="button" data-rating="5">☆</button></div><input name="review" placeholder="${translateText("Поделитесь впечатлениями...")}" required><button class="gold-button">${translateText("Отправить")}</button></form></section></div>`);
   panel.querySelector("[data-modal-add]").addEventListener("click", () => addCart(id));
   panel.querySelector("[data-modal-reserve]").addEventListener("click", () => { panel.closest(".overlay").remove(); openReserve(id); });
   let selectedRating = 0;
@@ -589,7 +643,7 @@ function openAdmin() {
   const categoryRows = categories.slice(1).map((category, index) => ({
     category,
     count: products.filter((product) => product.category === category).length,
-    color: categoryColors[index]
+    color: categoryColors[index % categoryColors.length]
   }));
   let percentage = 0;
   const donutStops = categoryRows.map((entry) => {
@@ -638,7 +692,7 @@ function openAdmin() {
         <div class="admin-card-heading"><h3>${translateText("Товары по категориям")}</h3></div>
         <div class="admin-category-content">
           <div class="admin-donut" style="${categoryStyle}"><span>${products.length}</span></div>
-          <div class="admin-category-list">${categoryRows.map((entry) => `<div><i style="--category-color:${entry.color}"></i><span>${translateText(entry.category)}</span><strong>${entry.count}</strong></div>`).join("")}</div>
+          <div class="admin-category-list">${categoryRows.map((entry) => `<div><i style="--category-color:${entry.color}"></i><span>${escapeHtml(translateText(entry.category))}</span><strong>${entry.count}</strong></div>`).join("")}</div>
         </div>
       </section>
     </div>
@@ -1015,6 +1069,208 @@ document.querySelector("[data-contact-form]")?.addEventListener("submit", (event
   const whatsappUrl = `https://wa.me/996501306654?text=${encodeURIComponent(text)}`;
   window.open(whatsappUrl, "_blank", "noopener,noreferrer");
 });
+
+const AI_CHAT_LIMIT = 50;
+const AI_CHAT_USAGE_KEY = "autoneed-ai-chat-usage";
+const aiChatHistory = [];
+let aiChatPanel = null;
+let aiChatToggle = null;
+let aiChatSending = false;
+
+const aiChatCopy = {
+  ru: {
+    usage: (count) => `Сегодня: ${count}/${AI_CHAT_LIMIT} вопросов`,
+    limit: "Дневной лимит вопросов исчерпан. Возвращайтесь завтра.",
+    loading: "Готовлю короткий ответ...",
+    unavailable: "Не удалось получить ответ. Попробуйте ещё раз позже.",
+    notConfigured: "ИИ-помощник пока не подключён. Попробуйте позже."
+  },
+  ky: {
+    usage: (count) => `Бүгүн: ${count}/${AI_CHAT_LIMIT} суроо`,
+    limit: "Күнүмдүк суроо лимитиңиз түгөндү, эртең кайра келиңиз.",
+    loading: "Жообуңуз даярдалып жатат...",
+    unavailable: "Жооп алуу мүмкүн болгон жок. Кийинчерээк кайра аракет кылыңыз.",
+    notConfigured: "AI жардамчы азырынча иштетиле элек. Кийин кайра аракет кылыңыз."
+  },
+  en: {
+    usage: (count) => `Today: ${count}/${AI_CHAT_LIMIT} questions`,
+    limit: "Your daily question limit is used up. Please come back tomorrow.",
+    loading: "Preparing a short answer...",
+    unavailable: "Could not get a reply. Please try again later.",
+    notConfigured: "The AI assistant is not configured yet. Please try again later."
+  }
+};
+
+function getAiChatCopy() {
+  return aiChatCopy[currentLanguage] || aiChatCopy.ru;
+}
+
+function localDateKey() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+function readAiChatUsage() {
+  const today = localDateKey();
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(AI_CHAT_USAGE_KEY) || "null");
+  } catch {
+    saved = null;
+  }
+  if (!saved || saved.date !== today || !Number.isInteger(saved.count) || saved.count < 0) {
+    saved = { date: today, count: 0 };
+    localStorage.setItem(AI_CHAT_USAGE_KEY, JSON.stringify(saved));
+  }
+  return saved;
+}
+
+function updateAiChatQuota() {
+  if (!aiChatPanel) return;
+  const usage = readAiChatUsage();
+  const full = usage.count >= AI_CHAT_LIMIT;
+  const copy = getAiChatCopy();
+  const usageLabel = aiChatPanel.querySelector("[data-ai-chat-usage]");
+  const limitLabel = aiChatPanel.querySelector("[data-ai-chat-limit]");
+  const input = aiChatPanel.querySelector("[data-ai-chat-input]");
+  const sendButton = aiChatPanel.querySelector("[data-ai-chat-send]");
+  if (usageLabel) usageLabel.textContent = copy.usage(Math.min(usage.count, AI_CHAT_LIMIT));
+  if (limitLabel) {
+    limitLabel.textContent = copy.limit;
+    limitLabel.hidden = !full;
+  }
+  if (input) input.disabled = full || aiChatSending;
+  if (sendButton) sendButton.disabled = full || aiChatSending;
+  if (aiChatToggle) {
+    const isOpen = !aiChatPanel.hidden;
+    const labels = {
+      ru: isOpen ? "Закрыть чат" : "Открыть чат с AI",
+      ky: isOpen ? "Чатты жабуу" : "AI жардамчыны ачуу",
+      en: isOpen ? "Close chat" : "Open AI chat"
+    };
+    aiChatToggle.setAttribute("aria-label", labels[currentLanguage] || labels.ru);
+    aiChatToggle.setAttribute("aria-expanded", String(isOpen));
+  }
+}
+
+function initializeAiChat() {
+  const widget = document.createElement("div");
+  widget.className = "ai-chat-widget";
+  widget.innerHTML = `
+    <button class="ai-chat-toggle" type="button" aria-label="Открыть чат с AI" aria-expanded="false">
+      <span class="ai-chat-toggle-mark" aria-hidden="true">✦</span>
+      <span class="ai-chat-toggle-label">AI</span>
+    </button>
+    <section class="ai-chat-panel" data-ai-chat-panel hidden role="dialog" aria-modal="false" aria-labelledby="ai-chat-title">
+      <header class="ai-chat-header">
+        <div>
+          <span class="ai-chat-eyebrow">Auto Need</span>
+          <h2 id="ai-chat-title">ИИ-помощник Auto Need</h2>
+          <p>Отвечаю только на кыргызском</p>
+        </div>
+        <button class="ai-chat-close" type="button" aria-label="Закрыть чат">×</button>
+      </header>
+      <div class="ai-chat-messages" data-ai-chat-messages role="log" aria-live="polite" aria-relevant="additions"></div>
+      <div class="ai-chat-quota">
+        <span data-ai-chat-usage></span>
+        <span data-ai-chat-limit hidden></span>
+      </div>
+      <form class="ai-chat-form" data-ai-chat-form>
+        <input data-ai-chat-input name="message" type="text" maxlength="1000" autocomplete="off" placeholder="Напишите ваш вопрос..." aria-label="Ваш вопрос" required>
+        <button data-ai-chat-send type="submit">Отправить</button>
+      </form>
+    </section>
+  `;
+  document.body.append(widget);
+
+  aiChatPanel = widget.querySelector("[data-ai-chat-panel]");
+  aiChatToggle = widget.querySelector(".ai-chat-toggle");
+  const closeButton = widget.querySelector(".ai-chat-close");
+  const form = widget.querySelector("[data-ai-chat-form]");
+  const input = widget.querySelector("[data-ai-chat-input]");
+  const messages = widget.querySelector("[data-ai-chat-messages]");
+
+  const addMessage = (role, text) => {
+    const message = document.createElement("div");
+    message.className = `ai-chat-message ${role}`;
+    message.textContent = text;
+    messages.append(message);
+    messages.scrollTop = messages.scrollHeight;
+    return message;
+  };
+
+  addMessage("assistant", "Саламатсызбы! Auto Need боюнча кандай сурооңуз бар?");
+  aiChatToggle.addEventListener("click", () => {
+    aiChatPanel.hidden = !aiChatPanel.hidden;
+    updateAiChatQuota();
+    if (!aiChatPanel.hidden) input.focus();
+  });
+  closeButton.addEventListener("click", () => {
+    aiChatPanel.hidden = true;
+    updateAiChatQuota();
+    aiChatToggle.focus();
+  });
+  aiChatPanel.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      aiChatPanel.hidden = true;
+      updateAiChatQuota();
+      aiChatToggle.focus();
+    }
+  });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const question = String(new FormData(form).get("message") || "").trim();
+    if (!question || aiChatSending) return;
+    const usage = readAiChatUsage();
+    if (usage.count >= AI_CHAT_LIMIT) {
+      updateAiChatQuota();
+      return;
+    }
+
+    usage.count += 1;
+    localStorage.setItem(AI_CHAT_USAGE_KEY, JSON.stringify(usage));
+    addMessage("user", question);
+    form.reset();
+    aiChatSending = true;
+    updateAiChatQuota();
+    const pending = addMessage("assistant", getAiChatCopy().loading);
+
+    try {
+      const response = await fetch(apiUrl("/api/ai/chat"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: question, history: aiChatHistory.slice(-10) })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "AI_SERVICE_UNAVAILABLE");
+      const reply = String(result.reply || "").trim();
+      if (!reply) throw new Error("AI_SERVICE_UNAVAILABLE");
+      pending.remove();
+      addMessage("assistant", reply);
+      aiChatHistory.push({ role: "user", content: question }, { role: "assistant", content: reply });
+      if (aiChatHistory.length > 10) aiChatHistory.splice(0, aiChatHistory.length - 10);
+    } catch (error) {
+      pending.remove();
+      console.error("[AI chat] Request failed:", error.message);
+      const copy = getAiChatCopy();
+      addMessage("assistant", error.message === "AI_NOT_CONFIGURED" ? copy.notConfigured : copy.unavailable);
+    } finally {
+      aiChatSending = false;
+      updateAiChatQuota();
+      if (usage.count < AI_CHAT_LIMIT) input.focus();
+    }
+  });
+
+  updateAiChatQuota();
+  window.addEventListener("storage", (event) => {
+    if (event.key === AI_CHAT_USAGE_KEY) updateAiChatQuota();
+  });
+  document.addEventListener("visibilitychange", updateAiChatQuota);
+  window.setInterval(updateAiChatQuota, 60000);
+}
+
 if (localStorage.getItem("autoneed-theme") === "dark") {
   document.body.classList.add("dark");
   document.documentElement.classList.add("dark-preload");
@@ -1023,5 +1279,6 @@ if (localStorage.getItem("autoneed-theme") === "dark") {
 }
 updateThemeButtons();
 renderCategories(); filterProducts(); updateCounters();
+initializeAiChat();
 if (currentLanguage !== "ru") applyLanguage(currentLanguage);
 initializeProfilePage();
