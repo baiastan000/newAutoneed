@@ -306,6 +306,7 @@ app.post("/api/auth/password/forgot", async (req, res) => {
     resetSendTimes.set(email, Date.now());
     res.json({ ok: true, message: "If that account exists, a code has been sent." });
   } catch (error) {
+    resetSendTimes.delete(email);
     console.error("[Auth email] Password reset email could not be sent.");
     const errorCode = ["EMAIL_NOT_CONFIGURED", "TRY_LATER"].includes(error.message) ? error.message : "EMAIL_DELIVERY_FAILED";
     const status = errorCode === "EMAIL_NOT_CONFIGURED" ? 503 : errorCode === "TRY_LATER" ? 429 : 502;
