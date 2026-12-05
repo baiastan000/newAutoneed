@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import fetch from "node-fetch";
+import nodemailer from "nodemailer";
 import { randomBytes, randomInt, scrypt as scryptCallback, timingSafeEqual, createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -54,6 +55,8 @@ const ordersFile = resolve(backendDir, "data", "orders.json");
 const emailCodes = new Map();
 const passwordResetTokens = new Map();
 const resetSendTimes = new Map();
+const telegramLinkTokens = new Map();
+let telegramWebhookReady = false;
 
 await mkdir(dirname(dataFile), { recursive: true });
 let users = [];
@@ -149,25 +152,108 @@ async function verifyUserPassword(user, password) {
 }
 
 async function sendPasswordResetEmail(email, code) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.AUTH_EMAIL_FROM;
-  if (!apiKey || !from) throw new Error("EMAIL_NOT_CONFIGURED");
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from,
-      to: [email],
+  const host = String(process.env.SMTP_HOST || "smtp.gmail.com").trim();
+  const port = Number(process.env.SMTP_PORT || 587);
+  const user = normalizeEmail(process.env.SMTP_USER);
+  const pass = String(process.env.SMTP_PASS || "").replace(/\s/g, "");
+  if (!host || !validEmail(user) || !pass || ![465, 587].includes(port)) {
+    throw new Error("EMAIL_NOT_CONFIGURED");
+  }
+
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    requireTLS: port === 587,
+    auth: { user, pass },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+  });
+  try {
+    await transporter.sendMail({
+      from: { name: "Auto Need", address: user },
+      to: email,
       subject: "Auto Need — password reset code",
       text: `Your password reset code is ${code}. It expires in 10 minutes. If you did not request this, ignore this email.`,
       html: `<div style="font-family:Arial,sans-serif;color:#28251f"><h2>Auto Need</h2><p>Your password reset code:</p><p style="font-size:28px;font-weight:bold;letter-spacing:8px">${code}</p><p>This code expires in 10 minutes.</p><p>If you did not request this, ignore this email.</p></div>`,
-    }),
-  });
-  if (!response.ok) {
-    console.error("[Auth email] Provider returned status", response.status);
-    if ([401, 403, 422].includes(response.status)) throw new Error("EMAIL_NOT_CONFIGURED");
-    if (response.status === 429) throw new Error("TRY_LATER");
+    });
+  } catch (error) {
+    const responseCode = Number(error.responseCode);
+    console.error("[Auth email] Gmail SMTP send failed:", error.code || responseCode || "UNKNOWN");
+    if (error.code === "EAUTH" || [534, 535].includes(responseCode)) {
+      throw new Error("EMAIL_NOT_CONFIGURED");
+    }
+    if ([421, 450, 451, 452, 454].includes(responseCode)) {
+      throw new Error("TRY_LATER");
+    }
     throw new Error("EMAIL_DELIVERY_FAILED");
+  } finally {
+    transporter.close();
+  }
+}
+
+function getCustomerTelegramBotToken() {
+  const dedicatedToken = process.env.TELEGRAM_BOT_TOKEN_FORGOT_PASSWORD;
+  const token = dedicatedToken && dedicatedToken !== "YOUR_BOT_TOKEN"
+    ? dedicatedToken
+    : process.env.TELEGRAM_BOT_TOKEN;
+  return token && token !== "YOUR_BOT_TOKEN" ? token : "";
+}
+
+async function getTelegramBotUsername() {
+  const token = getCustomerTelegramBotToken();
+  if (!token) throw new Error("TELEGRAM_NOT_CONFIGURED");
+  const response = await fetch(`https://api.telegram.org/bot${token}/getMe`, {
+    signal: AbortSignal.timeout(10_000),
+  });
+  const result = await response.json();
+  if (!response.ok || !result.ok || !result.result?.username) {
+    console.error("[Telegram] Could not resolve bot username:", result.error_code || response.status);
+    throw new Error("TELEGRAM_NOT_CONFIGURED");
+  }
+  return result.result.username;
+}
+
+async function configureTelegramWebhook() {
+  const token = getCustomerTelegramBotToken();
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  const publicUrl = process.env.RENDER_EXTERNAL_URL || process.env.PUBLIC_BACKEND_URL;
+  if (!token || !secret || !publicUrl) {
+    console.warn("[Telegram] Customer account linking is disabled until bot token, webhook secret, and public backend URL are configured.");
+    telegramWebhookReady = false;
+    return false;
+  }
+  if (!/^[A-Za-z0-9_-]{32,256}$/.test(secret)) {
+    console.error("[Telegram] Webhook secret must be 32-256 characters using letters, numbers, _ or -.");
+    telegramWebhookReady = false;
+    return false;
+  }
+
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        url: `${publicUrl.replace(/\/+$/, "")}/api/telegram/webhook`,
+        secret_token: secret,
+        allowed_updates: ["message"],
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) {
+      console.error("[Telegram] Webhook setup failed:", result.error_code || response.status, result.description || "");
+      telegramWebhookReady = false;
+      return false;
+    }
+    telegramWebhookReady = true;
+    console.log("[Telegram] Customer account recovery webhook is ready.");
+    return true;
+  } catch (error) {
+    console.error("[Telegram] Webhook setup failed:", error.code || error.name || "UNKNOWN");
+    telegramWebhookReady = false;
+    return false;
   }
 }
 
@@ -181,7 +267,7 @@ app.post("/api/auth/register", async (req, res) => {
     const credential = await hashPassword(password);
     users.push({ email, passwordSalt: credential.salt, passwordHash: credential.hash, createdAt: Date.now() });
     await saveUsers();
-    res.status(201).json({ ok: true, user: { email, name: "", phone: "" } });
+    res.status(201).json({ ok: true, user: { email, name: "", phone: "", telegramLinked: false } });
   } catch (error) {
     console.error("[Auth] Registration failed:", error.message);
     res.status(500).json({ ok: false, error: "SERVER_ERROR" });
@@ -200,7 +286,7 @@ app.post("/api/auth/login", async (req, res) => {
     if (candidate.length !== stored.length || !timingSafeEqual(candidate, stored)) {
       return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS" });
     }
-    res.json({ ok: true, user: { email: user.email, name: user.name || "", phone: user.phone || "" } });
+    res.json({ ok: true, user: { email: user.email, name: user.name || "", phone: user.phone || "", telegramLinked: Boolean(user.telegramChatId) } });
   } catch (error) {
     console.error("[Auth] Login failed:", error.message);
     res.status(500).json({ ok: false, error: "SERVER_ERROR" });
@@ -290,6 +376,133 @@ app.post("/api/auth/profile/password", async (req, res) => {
   }
 });
 
+app.post("/api/auth/telegram/link/start", async (req, res) => {
+  const email = normalizeEmail(req.body?.email);
+  const password = String(req.body?.password || "");
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET || "";
+  const publicUrl = process.env.RENDER_EXTERNAL_URL || process.env.PUBLIC_BACKEND_URL;
+  const user = users.find(entry => entry.email === email);
+  if (!user || !(await verifyUserPassword(user, password))) {
+    return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS" });
+  }
+  if (!/^[A-Za-z0-9_-]{32,256}$/.test(secret) || !publicUrl) {
+    return res.status(503).json({ ok: false, error: "TELEGRAM_NOT_CONFIGURED" });
+  }
+
+  try {
+    if (!telegramWebhookReady && !(await configureTelegramWebhook())) {
+      return res.status(503).json({ ok: false, error: "TELEGRAM_NOT_CONFIGURED" });
+    }
+    const botUsername = await getTelegramBotUsername();
+    const token = randomBytes(32).toString("hex");
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    const now = Date.now();
+    for (const [savedToken, pending] of telegramLinkTokens) {
+      if (pending.expiresAt <= now || pending.email === email) telegramLinkTokens.delete(savedToken);
+    }
+    telegramLinkTokens.set(tokenHash, { email, expiresAt: now + 10 * 60_000, chatId: "" });
+    res.json({
+      ok: true,
+      linkToken: token,
+      telegramUrl: `https://t.me/${botUsername}?start=${token}`,
+      expiresIn: 600,
+    });
+  } catch (error) {
+    console.error("[Telegram] Could not start account linking:", error.message);
+    res.status(503).json({ ok: false, error: "TELEGRAM_NOT_CONFIGURED" });
+  }
+});
+
+app.post("/api/auth/telegram/link/status", (req, res) => {
+  const token = String(req.body?.linkToken || "");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const pending = telegramLinkTokens.get(tokenHash);
+  if (!pending || pending.expiresAt <= Date.now()) {
+    telegramLinkTokens.delete(tokenHash);
+    return res.status(400).json({ ok: false, error: "TELEGRAM_LINK_EXPIRED" });
+  }
+  if (!pending.chatId) return res.json({ ok: true, linked: false });
+  telegramLinkTokens.delete(tokenHash);
+  res.json({ ok: true, linked: true });
+});
+
+app.post("/api/auth/telegram/unlink", async (req, res) => {
+  const email = normalizeEmail(req.body?.email);
+  const password = String(req.body?.password || "");
+  const userIndex = users.findIndex(entry => entry.email === email);
+  if (userIndex < 0 || !(await verifyUserPassword(users[userIndex], password))) {
+    return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS" });
+  }
+  if (!users[userIndex].telegramChatId) {
+    return res.status(400).json({ ok: false, error: "TELEGRAM_NOT_LINKED" });
+  }
+
+  const previousUser = users[userIndex];
+  const { telegramChatId, telegramLinkedAt, ...userWithoutTelegram } = previousUser;
+  users[userIndex] = userWithoutTelegram;
+  try {
+    await saveUsers();
+    res.json({ ok: true });
+  } catch (error) {
+    users[userIndex] = previousUser;
+    console.error("[Auth] Telegram unlink failed:", error.message);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
+
+app.post("/api/telegram/webhook", async (req, res) => {
+  const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET || "";
+  const receivedSecret = String(req.get("X-Telegram-Bot-Api-Secret-Token") || "");
+  const expectedHash = createHash("sha256").update(expectedSecret).digest();
+  const receivedHash = createHash("sha256").update(receivedSecret).digest();
+  if (!expectedSecret || !timingSafeEqual(expectedHash, receivedHash)) {
+    return res.status(401).json({ ok: false });
+  }
+
+  const message = req.body?.message;
+  if (message?.chat?.type !== "private" || !message?.chat?.id) return res.json({ ok: true });
+  const match = String(message.text || "").match(/^\/start(?:@\w+)?(?:\s+([a-f\d]{64}))?$/i);
+  if (!match) return res.json({ ok: true });
+  const chatId = String(message.chat.id);
+  const token = match[1];
+  if (!token) {
+    await sendCustomerTelegram(chatId, "To link Telegram, sign in to your AutoNeed profile and open the Telegram link from Personal details.");
+    return res.json({ ok: true });
+  }
+
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const pending = telegramLinkTokens.get(tokenHash);
+  if (!pending || pending.expiresAt <= Date.now()) {
+    telegramLinkTokens.delete(tokenHash);
+    await sendCustomerTelegram(chatId, "This linking link expired. Sign in to your AutoNeed profile and request a new one.");
+    return res.json({ ok: true });
+  }
+  if (users.some(user => user.telegramChatId === chatId && user.email !== pending.email)) {
+    await sendCustomerTelegram(chatId, "This Telegram account is already linked to another AutoNeed account. Unlink it there first.");
+    return res.json({ ok: true });
+  }
+
+  const userIndex = users.findIndex(user => user.email === pending.email);
+  if (userIndex < 0) {
+    telegramLinkTokens.delete(tokenHash);
+    await sendCustomerTelegram(chatId, "The AutoNeed account was not found. Please sign in and try again.");
+    return res.json({ ok: true });
+  }
+
+  const previousUser = users[userIndex];
+  users[userIndex] = { ...previousUser, telegramChatId: chatId, telegramLinkedAt: Date.now() };
+  try {
+    await saveUsers();
+    pending.chatId = chatId;
+    await sendCustomerTelegram(chatId, "Telegram is linked to your AutoNeed account. Password recovery codes can now be sent here.");
+    res.json({ ok: true });
+  } catch (error) {
+    users[userIndex] = previousUser;
+    console.error("[Auth] Telegram link failed:", error.message);
+    res.status(500).json({ ok: false });
+  }
+});
+
 app.post("/api/auth/password/forgot", async (req, res) => {
   const email = normalizeEmail(req.body?.email);
   if (!validEmail(email)) return res.status(400).json({ ok: false, error: "INVALID_EMAIL" });
@@ -301,7 +514,20 @@ app.post("/api/auth/password/forgot", async (req, res) => {
 
   const code = String(randomInt(100000, 1000000));
   try {
-    await sendPasswordResetEmail(email, code);
+    if (user.telegramChatId) {
+      const sent = await sendCustomerTelegram(user.telegramChatId, `Auto Need password reset code: <b>${code}</b>\n\nThis code expires in 10 minutes. If you did not request it, ignore this message.`);
+      if (!sent.ok) {
+        console.error("[Auth email] Telegram delivery failed; trying configured email fallback.");
+        try {
+          await sendPasswordResetEmail(email, code);
+        } catch (error) {
+          if (error.message === "EMAIL_NOT_CONFIGURED") throw new Error("TELEGRAM_DELIVERY_FAILED");
+          throw error;
+        }
+      }
+    } else {
+      await sendPasswordResetEmail(email, code);
+    }
     emailCodes.set(email, { codeHash: createHash("sha256").update(code).digest("hex"), expiresAt: Date.now() + 10 * 60_000, attempts: 0 });
     resetSendTimes.set(email, Date.now());
     res.json({ ok: true, message: "If that account exists, a code has been sent." });
@@ -369,8 +595,7 @@ app.post("/api/auth/password/reset", async (req, res) => {
 
 
 // ── Telegram sender ──
-async function sendTelegram(chatId, text) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+async function sendTelegramMessage(chatId, text, token) {
   if (!token || token === "YOUR_BOT_TOKEN") {
     console.warn("[Telegram] Token орнотулган эмес!");
     return { ok: false, description: "Telegram bot token is not configured" };
@@ -393,6 +618,14 @@ async function sendTelegram(chatId, text) {
     console.error("[Telegram] Fetch error:", err.message);
     return { ok: false, description: "Telegram API could not be reached" };
   }
+}
+
+async function sendTelegram(chatId, text) {
+  return sendTelegramMessage(chatId, text, process.env.TELEGRAM_BOT_TOKEN);
+}
+
+async function sendCustomerTelegram(chatId, text) {
+  return sendTelegramMessage(chatId, text, getCustomerTelegramBotToken());
 }
 
 function generateOTP() {
@@ -503,6 +736,7 @@ app.listen(PORT, () => {
   console.log(`   Admin Email    : ${process.env.ADMIN_EMAIL    || "admin@gmail.com (default)"}`);
   console.log(`   Telegram Bot   : ${process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_BOT_TOKEN !== "YOUR_BOT_TOKEN" ? "✓ орнотулган" : "✗ орнотулган эмес (dev mode)"}`);
   console.log(`   Telegram ChatID: ${process.env.TELEGRAM_CHAT_ID  && process.env.TELEGRAM_CHAT_ID  !== "YOUR_CHAT_ID"  ? "✓ орнотулган" : "✗ орнотулган эмес"}\n`);
+  void configureTelegramWebhook();
 
   // ── Keep-alive: Render free tier'да сервер 15 мүнөттөн кийин уктайт.
   // Өзүбүздү 9 мүнөт сайын ping кылып, уктабайбыз.

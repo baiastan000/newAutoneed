@@ -657,10 +657,22 @@ const authCopy = {
   ky: {title:"Кош келиңиз",login:"Кирүү",register:"Катталуу",email:"Электрондук почта",password:"Сырсөз",newPassword:"Жаңы сырсөз",confirmPassword:"Сырсөздү кайталаңыз",createAccount:"Аккаунт түзүү",forgot:"Сырсөздү унуттуңузбу?",sendCode:"Код жөнөтүү",code:"Email’ге келген код",verifyCode:"Кодду текшерүү",resetPassword:"Сырсөздү өзгөртүү",back:"Кирүүгө кайтуу",emailSent:"Эгер аккаунт бар болсо, код email’ге жөнөтүлдү.",passwordChanged:"Сырсөз өзгөрдү. Жаңы сырсөз менен кириңиз.",logout:"Чыгуу",signedIn:"Аккаунт",invalidEmail:"Туура email дарегин жазыңыз.",weakPassword:"Сырсөз кеминде 8 белгиден турушу керек.",passwordMismatch:"Сырсөздөр дал келген жок.",invalidCredentials:"Email же сырсөз туура эмес.",emailExists:"Бул email катталган.",emailConfig:"Email жөнөтүү туураланган эмес. Администраторго кайрылыңыз.",codeExpired:"Коддун мөөнөтү өттү. Жаңы код сураңыз.",invalidCode:"Код туура эмес.",tryLater:"Кайра жөнөтүүдөн мурда бир мүнөт күтүңүз.",serverError:"Сервер убактылуу жеткиликсиз. Кийин аракет кылыңыз."},
   en: {title:"Welcome",login:"Sign in",register:"Register",email:"Email",password:"Password",newPassword:"New password",confirmPassword:"Confirm password",createAccount:"Create account",forgot:"Forgot password?",sendCode:"Send code",code:"Email verification code",verifyCode:"Verify code",resetPassword:"Change password",back:"Back to sign in",emailSent:"If the account exists, a code has been sent to the email.",passwordChanged:"Password changed. Sign in with your new password.",logout:"Log out",signedIn:"Signed in as",invalidEmail:"Enter a valid email address.",weakPassword:"Password must be at least 8 characters.",passwordMismatch:"Passwords do not match.",invalidCredentials:"Incorrect email or password.",emailExists:"This email is already registered.",emailConfig:"Email delivery is not configured. Contact the administrator.",codeExpired:"Code expired. Request another.",invalidCode:"Incorrect code.",tryLater:"Wait a minute before requesting another code.",serverError:"Server temporarily unavailable. Try again later."}
 };
+Object.assign(authCopy.ru, {
+  emailSent: "Если аккаунт существует, код отправлен в привязанный Telegram или на почту.",
+  emailConfig: "Способ восстановления не настроен. Привяжите Telegram в профиле или обратитесь в поддержку."
+});
+Object.assign(authCopy.ky, {
+  emailSent: "Эгер аккаунт бар болсо, код байланыштырылган Telegram'га же email'ге жөнөтүлдү.",
+  emailConfig: "Калыбына келтирүү ыкмасы туураланган эмес. Профилде Telegram байланыштырыңыз же колдоого кайрылыңыз."
+});
+Object.assign(authCopy.en, {
+  emailSent: "If the account exists, the code was sent to its linked Telegram or email.",
+  emailConfig: "No recovery method is configured. Link Telegram in your profile or contact support."
+});
 const recoveryCopy = {
-  ru: {hint:"Проверьте папку «Спам». Код отправляется только на email, указанный при регистрации.",resend:"Отправить код повторно",resent:"Если аккаунт существует, новый код отправлен."},
-  ky: {hint:"«Спам» папкасын текшериңиз. Код катталууда көрсөтүлгөн email дарегине гана жөнөтүлөт.",resend:"Кодду кайра жөнөтүү",resent:"Аккаунт бар болсо, жаңы код жөнөтүлдү."},
-  en: {hint:"Check your Spam folder. A code is sent only to the email used to register the account.",resend:"Resend code",resent:"If the account exists, a new code has been sent."},
+  ru: {hint:"Код отправляется в привязанный Telegram. Если он не привязан или отправка не удалась, используется email (если настроен). Проверьте также папку «Спам».",resend:"Отправить код повторно",resent:"Если аккаунт существует, новый код отправлен."},
+  ky: {hint:"Код байланыштырылган Telegram'га жөнөтүлөт. Ал байланыша элек болсо же жөнөтүү ишке ашпаса, email колдонулат (эгер ал жөндөлсө). «Спам» папкасын да текшериңиз.",resend:"Кодду кайра жөнөтүү",resent:"Аккаунт бар болсо, жаңы код жөнөтүлдү."},
+  en: {hint:"The code goes to the linked Telegram. If Telegram is not linked or delivery fails, email is used if configured. Check Spam too.",resend:"Resend code",resent:"If the account exists, a new code has been sent."},
 };
 
 function enhancePasswordInputs(root) {
@@ -758,7 +770,7 @@ function openAuthV2() {
         response=await fetch(apiUrl(`/api/auth/${mode}`),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password:data.password})});result=await response.json();if(!response.ok)throw new Error(result.error||"SERVER_ERROR");
         const savedProfile = get("user", null);
         const sameUser = savedProfile?.email === result.user.email;
-        user={...(sameUser ? savedProfile : {}),email:result.user.email,name:result.user.name || (sameUser && savedProfile.name && savedProfile.name !== savedProfile.email ? savedProfile.name : profileNameFromEmail(result.user.email)),phone:result.user.phone ?? (sameUser ? savedProfile.phone || "" : "")};put("user",user);panel.closest(".overlay").remove();if(mode==="register")location.href="profile.html";else toast(t.login);return;
+        user={...(sameUser ? savedProfile : {}),email:result.user.email,name:result.user.name || (sameUser && savedProfile.name && savedProfile.name !== savedProfile.email ? savedProfile.name : profileNameFromEmail(result.user.email)),phone:result.user.phone ?? (sameUser ? savedProfile.phone || "" : ""),telegramLinked:Boolean(result.user.telegramLinked)};put("user",user);panel.closest(".overlay").remove();if(mode==="register")location.href="profile.html";else toast(t.login);return;
       }
       if(mode==="forgot-email"){
         response=await fetch(apiUrl("/api/auth/password/forgot"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});result=await response.json();if(!response.ok)throw new Error(result.error||"SERVER_ERROR");mode="forgot-code";render();return;

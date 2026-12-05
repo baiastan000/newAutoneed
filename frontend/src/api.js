@@ -129,6 +129,30 @@ export const api = {
     });
   },
 
+  /** Link a Telegram chat to an authenticated customer account */
+  async startTelegramLink(email, password) {
+    return apiFetch("/api/auth/telegram/link/start", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+  },
+
+  /** Check whether the Telegram bot confirmed the account link */
+  async telegramLinkStatus(linkToken) {
+    return apiFetch("/api/auth/telegram/link/status", {
+      method: "POST",
+      body: JSON.stringify({ linkToken }),
+    });
+  },
+
+  /** Remove Telegram from an authenticated customer account */
+  async unlinkTelegram(email, password) {
+    return apiFetch("/api/auth/telegram/unlink", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+  },
+
   /** Profile: update details */
   async updateDetails(payload) {
     return apiFetch("/api/auth/profile/details", {
