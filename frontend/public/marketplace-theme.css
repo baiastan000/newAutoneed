@@ -810,3 +810,20 @@ html[data-page="profile"] body:not(.dark) .account-address-form input {
   select,
   textarea { font-size:16px!important; }
 }
+html[data-page] .header-tools .lang-button {
+  display:grid;
+  width:34px;
+  min-width:34px;
+  height:34px;
+  place-items:center;
+  padding:0;
+  border:1px solid #ffffff35;
+  border-radius:8px;
+  background:#ffffff0b;
+  color:#e4edf4;
+  font:700 10px "DM Sans",sans-serif;
+}
+html[data-page] body.dark .header-tools .lang-button { border-color:var(--line); }
+html[data-page] .header-tools .lang-button:hover,
+html[data-page] .header-tools .lang-button:focus-visible { border-color:#f07836; color:#ffad7b; }
+html[data-page] .language-menu { right:0; left:auto; }

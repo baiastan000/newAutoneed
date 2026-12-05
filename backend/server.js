@@ -217,7 +217,20 @@ app.post("/api/ai/chat", async (req, res) => {
     const result = await response.json().catch(() => null);
     if (!response.ok) {
       console.error("[AI] Gemini request failed:", response.status, result?.error?.status || "UNKNOWN");
-      return res.status(502).json({ ok: false, error: "AI_SERVICE_UNAVAILABLE" });
+      const providerStatus = String(result?.error?.status || "");
+      const providerMessage = String(result?.error?.message || "");
+      const errorCode = response.status === 401
+        || response.status === 403
+        || providerStatus === "UNAUTHENTICATED"
+        || providerStatus === "PERMISSION_DENIED"
+        || (response.status === 400 && /api key/i.test(providerMessage))
+        ? "AI_INVALID_API_KEY"
+        : response.status === 429 || providerStatus === "RESOURCE_EXHAUSTED"
+          ? "AI_RATE_LIMITED"
+          : response.status === 404 || providerStatus === "NOT_FOUND"
+            ? "AI_MODEL_UNAVAILABLE"
+            : "AI_SERVICE_UNAVAILABLE";
+      return res.status(502).json({ ok: false, error: errorCode });
     }
 
     const answer = result?.candidates?.[0]?.content?.parts

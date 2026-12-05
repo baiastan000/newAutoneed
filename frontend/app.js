@@ -246,7 +246,8 @@ Object.assign(translations.ky, {
   "Напишите ваш вопрос...": "Сурооңузду жазыңыз...",
   "Открыть чат с AI": "AI жардамчыны ачуу",
   "Закрыть чат": "Чатты жабуу",
-  "Ваш вопрос": "Сурооңуз"
+  "Ваш вопрос": "Сурооңуз",
+  "Изменить язык": "Тилди өзгөртүү"
 });
 Object.assign(translations.en, {
   "ИИ-помощник Auto Need": "Auto Need AI assistant",
@@ -254,7 +255,8 @@ Object.assign(translations.en, {
   "Напишите ваш вопрос...": "Type your question...",
   "Открыть чат с AI": "Open AI chat",
   "Закрыть чат": "Close chat",
-  "Ваш вопрос": "Your question"
+  "Ваш вопрос": "Your question",
+  "Изменить язык": "Change language"
 });
 
 function translateText(text) {
@@ -1083,26 +1085,50 @@ const aiChatCopy = {
     limit: "Дневной лимит вопросов исчерпан. Возвращайтесь завтра.",
     loading: "Готовлю короткий ответ...",
     unavailable: "Не удалось получить ответ. Попробуйте ещё раз позже.",
-    notConfigured: "ИИ-помощник пока не подключён. Попробуйте позже."
+    notConfigured: "ИИ-помощник не настроен: администратору нужно добавить Gemini API key на сервере.",
+    invalidKey: "Ключ Gemini API неверный или не имеет доступа. Администратору нужно проверить настройки сервера.",
+    rateLimited: "Достигнут лимит запросов AI. Попробуйте немного позже.",
+    modelUnavailable: "Модель AI недоступна. Администратору нужно проверить настройки Gemini.",
+    timeout: "AI не успел ответить. Попробуйте ещё раз."
   },
   ky: {
     usage: (count) => `Бүгүн: ${count}/${AI_CHAT_LIMIT} суроо`,
     limit: "Күнүмдүк суроо лимитиңиз түгөндү, эртең кайра келиңиз.",
     loading: "Жообуңуз даярдалып жатат...",
     unavailable: "Жооп алуу мүмкүн болгон жок. Кийинчерээк кайра аракет кылыңыз.",
-    notConfigured: "AI жардамчы азырынча иштетиле элек. Кийин кайра аракет кылыңыз."
+    notConfigured: "AI жардамчы иштеши үчүн администратор Gemini API ачкычын серверге кошушу керек.",
+    invalidKey: "Gemini API ачкычы туура эмес же уруксат берилген эмес. Администратор сервердеги ачкычты текшериши керек.",
+    rateLimited: "AI суроо лимитине жетти. Бир аздан кийин кайра аракет кылыңыз.",
+    modelUnavailable: "AI модели жеткиликсиз. Администратор Gemini моделинин жөндөөлөрүн текшериши керек.",
+    timeout: "AI жооп берүүгө көп убакыт кетирди. Кайра аракет кылыңыз."
   },
   en: {
     usage: (count) => `Today: ${count}/${AI_CHAT_LIMIT} questions`,
     limit: "Your daily question limit is used up. Please come back tomorrow.",
     loading: "Preparing a short answer...",
     unavailable: "Could not get a reply. Please try again later.",
-    notConfigured: "The AI assistant is not configured yet. Please try again later."
+    notConfigured: "The AI assistant is not configured. An administrator must add the Gemini API key to the server.",
+    invalidKey: "The Gemini API key is invalid or unauthorized. An administrator must check the server configuration.",
+    rateLimited: "The AI request limit has been reached. Please try again shortly.",
+    modelUnavailable: "The AI model is unavailable. An administrator must check the Gemini model settings.",
+    timeout: "The AI response took too long. Please try again."
   }
 };
 
 function getAiChatCopy() {
   return aiChatCopy[currentLanguage] || aiChatCopy.ru;
+}
+
+function getAiChatErrorMessage(code) {
+  const copy = getAiChatCopy();
+  const messages = {
+    AI_NOT_CONFIGURED: copy.notConfigured,
+    AI_INVALID_API_KEY: copy.invalidKey,
+    AI_RATE_LIMITED: copy.rateLimited,
+    AI_MODEL_UNAVAILABLE: copy.modelUnavailable,
+    AI_TIMEOUT: copy.timeout
+  };
+  return messages[code] || copy.unavailable;
 }
 
 function localDateKey() {
@@ -1254,8 +1280,7 @@ function initializeAiChat() {
     } catch (error) {
       pending.remove();
       console.error("[AI chat] Request failed:", error.message);
-      const copy = getAiChatCopy();
-      addMessage("assistant", error.message === "AI_NOT_CONFIGURED" ? copy.notConfigured : copy.unavailable);
+      addMessage("assistant", getAiChatErrorMessage(error.message));
     } finally {
       aiChatSending = false;
       updateAiChatQuota();
