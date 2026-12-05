@@ -653,9 +653,9 @@ function openAdmin() {
   }
 }
 const authCopy = {
-  ru: {title:"Добро пожаловать",login:"Войти",register:"Регистрация",email:"Email",password:"Пароль",newPassword:"Новый пароль",confirmPassword:"Повторите пароль",createAccount:"Создать аккаунт",forgot:"Забыли пароль?",sendCode:"Отправить код",code:"Код из письма",verifyCode:"Проверить код",resetPassword:"Изменить пароль",back:"Назад ко входу",emailSent:"Если аккаунт существует, код отправлен на почту.",passwordChanged:"Пароль изменён. Теперь войдите с новым паролем.",logout:"Выйти",signedIn:"Вы вошли как",invalidEmail:"Введите корректный email.",weakPassword:"Пароль должен содержать не менее 8 символов.",passwordMismatch:"Пароли не совпадают.",invalidCredentials:"Неверный email или пароль.",emailExists:"Этот email уже зарегистрирован.",emailConfig:"Отправка email не настроена. Обратитесь к администратору.",codeExpired:"Код истёк. Запросите новый.",invalidCode:"Неверный код.",tryLater:"Подождите минуту перед повторной отправкой.",serverError:"Сервер временно недоступен. Попробуйте позже."},
-  ky: {title:"Кош келиңиз",login:"Кирүү",register:"Катталуу",email:"Электрондук почта",password:"Сырсөз",newPassword:"Жаңы сырсөз",confirmPassword:"Сырсөздү кайталаңыз",createAccount:"Аккаунт түзүү",forgot:"Сырсөздү унуттуңузбу?",sendCode:"Код жөнөтүү",code:"Email’ге келген код",verifyCode:"Кодду текшерүү",resetPassword:"Сырсөздү өзгөртүү",back:"Кирүүгө кайтуу",emailSent:"Эгер аккаунт бар болсо, код email’ге жөнөтүлдү.",passwordChanged:"Сырсөз өзгөрдү. Жаңы сырсөз менен кириңиз.",logout:"Чыгуу",signedIn:"Аккаунт",invalidEmail:"Туура email дарегин жазыңыз.",weakPassword:"Сырсөз кеминде 8 белгиден турушу керек.",passwordMismatch:"Сырсөздөр дал келген жок.",invalidCredentials:"Email же сырсөз туура эмес.",emailExists:"Бул email катталган.",emailConfig:"Email жөнөтүү туураланган эмес. Администраторго кайрылыңыз.",codeExpired:"Коддун мөөнөтү өттү. Жаңы код сураңыз.",invalidCode:"Код туура эмес.",tryLater:"Кайра жөнөтүүдөн мурда бир мүнөт күтүңүз.",serverError:"Сервер убактылуу жеткиликсиз. Кийин аракет кылыңыз."},
-  en: {title:"Welcome",login:"Sign in",register:"Register",email:"Email",password:"Password",newPassword:"New password",confirmPassword:"Confirm password",createAccount:"Create account",forgot:"Forgot password?",sendCode:"Send code",code:"Email verification code",verifyCode:"Verify code",resetPassword:"Change password",back:"Back to sign in",emailSent:"If the account exists, a code has been sent to the email.",passwordChanged:"Password changed. Sign in with your new password.",logout:"Log out",signedIn:"Signed in as",invalidEmail:"Enter a valid email address.",weakPassword:"Password must be at least 8 characters.",passwordMismatch:"Passwords do not match.",invalidCredentials:"Incorrect email or password.",emailExists:"This email is already registered.",emailConfig:"Email delivery is not configured. Contact the administrator.",codeExpired:"Code expired. Request another.",invalidCode:"Incorrect code.",tryLater:"Wait a minute before requesting another code.",serverError:"Server temporarily unavailable. Try again later."}
+  ru: {title:"Добро пожаловать",login:"Войти",register:"Регистрация",email:"Email",password:"Пароль",newPassword:"Новый пароль",confirmPassword:"Повторите пароль",createAccount:"Создать аккаунт",forgot:"Забыли пароль?",sendCode:"Отправить код",code:"Код из Telegram или email",verifyCode:"Проверить код",resetPassword:"Изменить пароль",back:"Назад ко входу",emailSent:"Если аккаунт существует, код отправлен на почту.",passwordChanged:"Пароль изменён. Теперь войдите с новым паролем.",logout:"Выйти",signedIn:"Вы вошли как",invalidEmail:"Введите корректный email.",weakPassword:"Пароль должен содержать не менее 8 символов.",passwordMismatch:"Пароли не совпадают.",invalidCredentials:"Неверный email или пароль.",emailExists:"Этот email уже зарегистрирован.",emailConfig:"Отправка email не настроена. Обратитесь к администратору.",codeExpired:"Код истёк. Запросите новый.",invalidCode:"Неверный код.",tryLater:"Подождите минуту перед повторной отправкой.",serverError:"Сервер временно недоступен. Попробуйте позже."},
+  ky: {title:"Кош келиңиз",login:"Кирүү",register:"Катталуу",email:"Электрондук почта",password:"Сырсөз",newPassword:"Жаңы сырсөз",confirmPassword:"Сырсөздү кайталаңыз",createAccount:"Аккаунт түзүү",forgot:"Сырсөздү унуттуңузбу?",sendCode:"Код жөнөтүү",code:"Telegram же email коду",verifyCode:"Кодду текшерүү",resetPassword:"Сырсөздү өзгөртүү",back:"Кирүүгө кайтуу",emailSent:"Эгер аккаунт бар болсо, код email’ге жөнөтүлдү.",passwordChanged:"Сырсөз өзгөрдү. Жаңы сырсөз менен кириңиз.",logout:"Чыгуу",signedIn:"Аккаунт",invalidEmail:"Туура email дарегин жазыңыз.",weakPassword:"Сырсөз кеминде 8 белгиден турушу керек.",passwordMismatch:"Сырсөздөр дал келген жок.",invalidCredentials:"Email же сырсөз туура эмес.",emailExists:"Бул email катталган.",emailConfig:"Email жөнөтүү туураланган эмес. Администраторго кайрылыңыз.",codeExpired:"Коддун мөөнөтү өттү. Жаңы код сураңыз.",invalidCode:"Код туура эмес.",tryLater:"Кайра жөнөтүүдөн мурда бир мүнөт күтүңүз.",serverError:"Сервер убактылуу жеткиликсиз. Кийин аракет кылыңыз."},
+  en: {title:"Welcome",login:"Sign in",register:"Register",email:"Email",password:"Password",newPassword:"New password",confirmPassword:"Confirm password",createAccount:"Create account",forgot:"Forgot password?",sendCode:"Send code",code:"Telegram or email code",verifyCode:"Verify code",resetPassword:"Change password",back:"Back to sign in",emailSent:"If the account exists, a code has been sent to the email.",passwordChanged:"Password changed. Sign in with your new password.",logout:"Log out",signedIn:"Signed in as",invalidEmail:"Enter a valid email address.",weakPassword:"Password must be at least 8 characters.",passwordMismatch:"Passwords do not match.",invalidCredentials:"Incorrect email or password.",emailExists:"This email is already registered.",emailConfig:"Email delivery is not configured. Contact the administrator.",codeExpired:"Code expired. Request another.",invalidCode:"Incorrect code.",tryLater:"Wait a minute before requesting another code.",serverError:"Server temporarily unavailable. Try again later."}
 };
 Object.assign(authCopy.ru, {
   emailSent: "Если аккаунт существует, код отправлен в привязанный Telegram или на почту.",
@@ -947,13 +947,28 @@ document.querySelectorAll("[data-language]").forEach((button) => {
   });
 });
 document.addEventListener("click", closeLanguageMenu);
+const themeHeaderTools = document.querySelector(".header-tools");
+if (themeHeaderTools && !themeHeaderTools.querySelector("[data-theme]")) {
+  const themeButton = document.createElement("button");
+  themeButton.type = "button";
+  themeButton.className = "theme-button";
+  themeButton.dataset.theme = "";
+  themeHeaderTools.insertBefore(themeButton, themeHeaderTools.firstElementChild);
+}
 const updateThemeButtons = () => {
   const dark = document.body.classList.contains("dark");
+  const labels = {
+    ru: dark ? "Переключить на светлую тему" : "Переключить на тёмную тему",
+    ky: dark ? "Жарык темага өткөрүү" : "Караңгы темага өткөрүү",
+    en: dark ? "Switch to light theme" : "Switch to dark theme",
+  };
   document.querySelectorAll("[data-theme]").forEach((button) => {
     button.innerHTML = dark
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>'
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
-    button.setAttribute("aria-label", dark ? "Переключить на светлую тему" : "Переключить на тёмную тему");
+    button.setAttribute("aria-label", labels[currentLanguage] || labels.ru);
+    button.setAttribute("aria-pressed", String(dark));
+    button.title = labels[currentLanguage] || labels.ru;
   });
 };
 document.querySelectorAll("[data-theme]").forEach((button) => button.addEventListener("click", () => {

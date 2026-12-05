@@ -186,7 +186,7 @@
       }
     } catch(_) {}
   </script>
-  <link rel="stylesheet" crossorigin href="/assets/style-CIDGN9-R.css">
+  <link rel="stylesheet" crossorigin href="/assets/style--wl23nWI.css">
 </head>
 <body>
   <script src="/ui-icons.js"></script>
@@ -408,18 +408,17 @@
     const isDark = () => document.body.classList.contains("dark");
     const dashboardThemeBtn = document.getElementById("dashboardThemeBtn");
     function syncTheme() { themeBtn.textContent = isDark() ? "☀" : "☾"; if(dashboardThemeBtn) dashboardThemeBtn.textContent = themeBtn.textContent; }
-    syncTheme();
-    themeBtn.addEventListener("click", () => {
-      document.body.classList.toggle("dark");
-      localStorage.setItem("autoneed-theme", isDark() ? "dark" : "light");
+    function setAdminTheme(theme) {
+      const dark = theme === "dark";
+      document.body.classList.toggle("dark", dark);
+      document.documentElement.classList.toggle("dark-preload", dark);
+      localStorage.setItem("autoneed-theme", dark ? "dark" : "light");
       syncTheme();
-    });
+    }
+    setAdminTheme(localStorage.getItem("autoneed-theme") === "dark" ? "dark" : "light");
+    themeBtn.addEventListener("click", () => setAdminTheme(isDark() ? "light" : "dark"));
     document.getElementById("adminLanguage").addEventListener("change",e=>applyAdminLanguage(e.target.value));
-    dashboardThemeBtn?.addEventListener("click", () => {
-      document.body.classList.toggle("dark");
-      localStorage.setItem("autoneed-theme", isDark() ? "dark" : "light");
-      syncTheme();
-    });
+    dashboardThemeBtn?.addEventListener("click", () => setAdminTheme(isDark() ? "light" : "dark"));
 
     // ── Eye toggle ──
     document.querySelectorAll(".eye-btn").forEach(btn => {

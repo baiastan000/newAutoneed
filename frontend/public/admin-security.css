@@ -1,0 +1,106 @@
+.adm-security-section {
+  grid-column: 1 / -1;
+}
+
+.adm-security-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.adm-security-form {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.adm-security-form h4 {
+  margin: 0;
+  color: var(--ink);
+  font: 600 13px "Playfair Display", serif;
+}
+
+.adm-security-form p {
+  margin: -6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.adm-security-form .adm-label {
+  gap: 6px;
+}
+
+.adm-security-form .adm-label input:disabled {
+  opacity: .7;
+  cursor: not-allowed;
+}
+
+.adm-password-wrap {
+  position: relative;
+}
+
+.adm-password-wrap input {
+  padding-right: 76px !important;
+}
+
+.adm-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  padding: 4px 6px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--gold-dark);
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.adm-password-toggle:focus-visible {
+  outline: 2px solid #ff5722;
+  outline-offset: 2px;
+}
+
+.adm-security-submit {
+  justify-self: start;
+  min-width: 150px;
+  background: linear-gradient(135deg, #ff7043, #ff5722);
+  color: #fff;
+}
+
+.adm-security-submit:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.adm-toast.adm-toast-error {
+  border-color: #d97770;
+  color: #a53d35;
+}
+
+.dark .adm-security-form {
+  border-color: var(--line);
+  background: var(--white);
+}
+
+.dark .adm-password-toggle {
+  color: #ff8a58;
+}
+
+.dark .adm-toast.adm-toast-error {
+  color: #ffaaa3;
+}
+
+@media (max-width: 860px) {
+  .adm-security-grid {
+    grid-template-columns: 1fr;
+  }
+}

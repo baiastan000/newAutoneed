@@ -145,7 +145,7 @@
       }
     } catch(_) {}
   </script>
-  <link rel="stylesheet" crossorigin href="/assets/style-CIDGN9-R.css">
+  <link rel="stylesheet" crossorigin href="/assets/style--wl23nWI.css">
 </head>
 <body>
   <script src="/ui-icons.js"></script>
@@ -332,12 +332,15 @@
     const themeBtn = document.getElementById("themeBtn");
     const isDark = () => document.body.classList.contains("dark");
     function syncTheme() { themeBtn.textContent = isDark() ? "☀" : "☾"; }
-    syncTheme();
-    themeBtn.addEventListener("click", () => {
-      document.body.classList.toggle("dark");
-      localStorage.setItem("autoneed-theme", isDark() ? "dark" : "light");
+    function setAdminTheme(theme) {
+      const dark = theme === "dark";
+      document.body.classList.toggle("dark", dark);
+      document.documentElement.classList.toggle("dark-preload", dark);
+      localStorage.setItem("autoneed-theme", dark ? "dark" : "light");
       syncTheme();
-    });
+    }
+    setAdminTheme(localStorage.getItem("autoneed-theme") === "dark" ? "dark" : "light");
+    themeBtn.addEventListener("click", () => setAdminTheme(isDark() ? "light" : "dark"));
     document.getElementById("adminLanguage").addEventListener("change",e=>applyAdminLanguage(e.target.value));
 
     // ── Logout ──
@@ -541,7 +544,7 @@
     function renderSettings(){
       document.getElementById("settingsTheme").value=localStorage.getItem("autoneed-theme")||"light";document.getElementById("settingsLanguage").value=localStorage.getItem("autoneed-language")||"ru";document.getElementById("settingsCatalogSummary").textContent=`В каталоге ${BASE.length+adminProducts.length} товаров, из них добавлено администратором: ${adminProducts.length}.`;
     }
-    document.getElementById("settingsTheme").addEventListener("change",e=>{document.body.classList.toggle("dark",e.target.value==="dark");localStorage.setItem("autoneed-theme",e.target.value);syncTheme();});
+    document.getElementById("settingsTheme").addEventListener("change",e=>setAdminTheme(e.target.value));
     document.getElementById("settingsLanguage").addEventListener("change",e=>{applyAdminLanguage(e.target.value);});
     document.getElementById("exportProductsBtn").addEventListener("click",()=>{const rows=[["Название","Артикул","Категория","Цена","Совместимость"],...([...BASE,...adminProducts].map(p=>[p.name,p.sku,categoryNames[p.category]||p.category,p.price,p.compatibility||""]))];const csv="\uFEFF"+rows.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(";")).join("\r\n");const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));link.download="autoneed-products.csv";link.click();URL.revokeObjectURL(link.href);});
   </script>

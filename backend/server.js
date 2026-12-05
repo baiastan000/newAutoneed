@@ -5,9 +5,10 @@ import fetch from "node-fetch";
 import nodemailer from "nodemailer";
 import { randomBytes, randomInt, scrypt as scryptCallback, timingSafeEqual, createHash } from "node:crypto";
 import { promisify } from "node:util";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { initializeDatabase } from "./database.js";
 
 const backendDir = dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: resolve(backendDir, ".env") });
@@ -58,23 +59,33 @@ const resetSendTimes = new Map();
 const telegramLinkTokens = new Map();
 let telegramWebhookReady = false;
 
-await mkdir(dirname(dataFile), { recursive: true });
-let users = [];
-try { users = JSON.parse(await readFile(dataFile, "utf8")); } catch (error) {
-  if (error.code !== "ENOENT") throw error;
-}
-let orders = [];
-try { orders = JSON.parse(await readFile(ordersFile, "utf8")); } catch (error) {
-  if (error.code !== "ENOENT") throw error;
-}
-if (!Array.isArray(orders)) orders = [];
-
-async function saveUsers() {
-  await writeFile(dataFile, JSON.stringify(users, null, 2), { mode: 0o600 });
+async function readLegacyArray(file) {
+  try {
+    const data = JSON.parse(await readFile(file, "utf8"));
+    if (!Array.isArray(data)) throw new Error(`Expected an array in ${file}`);
+    return data;
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
 }
 
-async function saveOrders() {
-  await writeFile(ordersFile, JSON.stringify(orders, null, 2), { mode: 0o600 });
+const database = await initializeDatabase(
+  await readLegacyArray(dataFile),
+  await readLegacyArray(ordersFile),
+);
+let { users, orders } = database;
+const { saveUsers, saveOrder, listOrders } = database;
+if (!(await database.getAdminCredentials())) {
+  const initialEmail = normalizeEmail(process.env.ADMIN_EMAIL || process.env.ADMIN_LOGIN);
+  const initialPassword = String(process.env.ADMIN_PASSWORD || "");
+  if (validEmail(initialEmail) && initialPassword) {
+    const initialCredential = await hashPassword(initialPassword);
+    await database.createInitialAdmin(initialEmail, initialCredential.salt, initialCredential.hash);
+  }
+}
+if (!(await database.getAdminCredentials())) {
+  console.warn("[Admin] Credentials are not initialized. Configure ADMIN_EMAIL and ADMIN_PASSWORD for initial setup.");
 }
 
 function requireAdmin(req, res, next) {
@@ -85,6 +96,13 @@ function requireAdmin(req, res, next) {
     return res.status(401).json({ ok: false, message: "Admin session expired. Sign in again." });
   }
   next();
+}
+
+function retainCurrentAdminSession(req) {
+  const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  const expiresAt = adminSessions.get(token);
+  adminSessions.clear();
+  if (token && expiresAt > Date.now()) adminSessions.set(token, expiresAt);
 }
 
 function normalizeEmail(value) {
@@ -130,11 +148,11 @@ app.post("/api/orders", async (req, res) => {
   };
   orders.unshift(order);
   try {
-    await saveOrders();
+    await saveOrder(order);
     res.status(201).json({ ok: true, order: { number: order.number, created: order.created } });
   } catch (error) {
     orders.shift();
-    console.error("[Orders] Could not save order:", error.message);
+    console.error("[Orders] Could not save order:", error.code || error.message);
     res.status(500).json({ ok: false, message: "Could not save the order. Please try again." });
   }
 });
@@ -641,11 +659,14 @@ app.post("/api/admin/login", async (req, res) => {
   const email = String(req.body?.email || "").trim();
   const password = String(req.body?.password || "");
 
-  // Support the documented legacy ADMIN_LOGIN key as well as ADMIN_EMAIL.
-  const correctEmail    = process.env.ADMIN_EMAIL || process.env.ADMIN_LOGIN;
-  const correctPassword = process.env.ADMIN_PASSWORD;
-
-  if (!correctEmail || !correctPassword) {
+  let credentials;
+  try {
+    credentials = await database.getAdminCredentials();
+  } catch (error) {
+    console.error("[Admin] Could not load credentials:", error.code || error.message);
+    return res.status(500).json({ ok: false, message: "Admin login is temporarily unavailable." });
+  }
+  if (!credentials) {
     return res.status(503).json({ ok: false, message: "Admin login is not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD in backend/.env." });
   }
 
@@ -653,7 +674,7 @@ app.post("/api/admin/login", async (req, res) => {
     return res.status(400).json({ ok: false, message: "Email жана пароль жөнөтүңүз." });
   }
 
-  if (email.toLowerCase() !== correctEmail.trim().toLowerCase() || password !== correctPassword) {
+  if (normalizeEmail(email) !== credentials.email || !(await verifyUserPassword(credentials, password))) {
     return res.status(401).json({ ok: false, message: "Email же сырсөз туура эмес." });
   }
 
@@ -684,6 +705,74 @@ app.post("/api/admin/login", async (req, res) => {
   otpStore.clear();
   otpStore.set(challengeId, { code, expiry, attempts: 0 });
   res.json({ ok: true, challengeId, message: "Код Telegram'га жөнөтүлдү." });
+});
+
+app.get("/api/admin/profile", requireAdmin, async (req, res) => {
+  try {
+    const credentials = await database.getAdminCredentials();
+    if (!credentials) return res.status(503).json({ ok: false, error: "ADMIN_NOT_CONFIGURED" });
+    res.json({ ok: true, email: credentials.email });
+  } catch (error) {
+    console.error("[Admin] Could not load profile:", error.code || error.message);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
+
+app.post("/api/admin/profile/email", requireAdmin, async (req, res) => {
+  const newEmail = normalizeEmail(req.body?.newEmail);
+  const currentPassword = String(req.body?.currentPassword || "");
+  if (!validEmail(newEmail)) return res.status(400).json({ ok: false, error: "INVALID_EMAIL" });
+
+  try {
+    const credentials = await database.getAdminCredentials();
+    if (!credentials) return res.status(503).json({ ok: false, error: "ADMIN_NOT_CONFIGURED" });
+    if (!(await verifyUserPassword(credentials, currentPassword))) {
+      return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS" });
+    }
+    if (newEmail === credentials.email) {
+      return res.status(400).json({ ok: false, error: "EMAIL_UNCHANGED" });
+    }
+    const result = await database.updateAdminEmail(newEmail, credentials);
+    if (result.emailTaken) return res.status(409).json({ ok: false, error: "EMAIL_EXISTS" });
+    if (!result.updated) return res.status(409).json({ ok: false, error: "CREDENTIALS_CHANGED" });
+    retainCurrentAdminSession(req);
+    otpStore.clear();
+    res.json({ ok: true, email: newEmail });
+  } catch (error) {
+    if (error.code === "23505") return res.status(409).json({ ok: false, error: "EMAIL_EXISTS" });
+    console.error("[Admin] Email update failed:", error.code || error.message);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
+
+app.post("/api/admin/profile/password", requireAdmin, async (req, res) => {
+  const currentPassword = String(req.body?.currentPassword || "");
+  const newPassword = String(req.body?.newPassword || "");
+  if (newPassword.length < 8 || newPassword.length > 128) {
+    return res.status(400).json({ ok: false, error: "INVALID_PASSWORD" });
+  }
+
+  try {
+    const credentials = await database.getAdminCredentials();
+    if (!credentials) return res.status(503).json({ ok: false, error: "ADMIN_NOT_CONFIGURED" });
+    if (!(await verifyUserPassword(credentials, currentPassword))) {
+      return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS" });
+    }
+    const updatedCredential = await hashPassword(newPassword);
+    const updated = await database.updateAdminPassword(
+      credentials.email,
+      updatedCredential.salt,
+      updatedCredential.hash,
+      credentials,
+    );
+    if (!updated) return res.status(409).json({ ok: false, error: "CREDENTIALS_CHANGED" });
+    retainCurrentAdminSession(req);
+    otpStore.clear();
+    res.json({ ok: true });
+  } catch (error) {
+    console.error("[Admin] Password update failed:", error.code || error.message);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
 });
 
 // ══════════════════════════════════════════════════════
@@ -719,7 +808,12 @@ app.post("/api/admin/verify", (req, res) => {
 });
 
 app.get("/api/admin/orders", requireAdmin, (req, res) => {
-  res.json({ ok: true, orders });
+  listOrders()
+    .then((savedOrders) => res.json({ ok: true, orders: savedOrders }))
+    .catch((error) => {
+      console.error("[Orders] Could not load orders:", error.code || error.message);
+      res.status(500).json({ ok: false, message: "Could not load orders. Please try again." });
+    });
 });
 
 app.post("/api/admin/logout", requireAdmin, (req, res) => {
@@ -733,7 +827,7 @@ app.get("/api/health", (_, res) => res.json({ ok: true, service: "AutoNeed Backe
 
 app.listen(PORT, () => {
   console.log(`\n✅ Backend иштеп жатат: http://localhost:${PORT}`);
-  console.log(`   Admin Email    : ${process.env.ADMIN_EMAIL    || "admin@gmail.com (default)"}`);
+  console.log(`   Admin Account  : ${process.env.ADMIN_EMAIL || process.env.ADMIN_LOGIN ? "✓ configured" : "✗ not configured"}`);
   console.log(`   Telegram Bot   : ${process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_BOT_TOKEN !== "YOUR_BOT_TOKEN" ? "✓ орнотулган" : "✗ орнотулган эмес (dev mode)"}`);
   console.log(`   Telegram ChatID: ${process.env.TELEGRAM_CHAT_ID  && process.env.TELEGRAM_CHAT_ID  !== "YOUR_CHAT_ID"  ? "✓ орнотулган" : "✗ орнотулган эмес"}\n`);
   void configureTelegramWebhook();

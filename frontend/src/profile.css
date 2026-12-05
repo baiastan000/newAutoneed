@@ -1,5 +1,6 @@
 #profile-root{min-height:100vh}
-.account-body{min-width:320px;min-height:100vh;background:#111923;color:#e8edf3;font-family:"DM Sans",Arial,sans-serif;transition:background .25s,color .25s}
+.account-body{min-width:320px;min-height:100vh;background:#f2f4f6;color:#182536;font-family:"DM Sans",Arial,sans-serif;transition:background .25s,color .25s}
+.account-body.dark{background:#111923;color:#e8edf3}
 .account-shell{--account-bg:#111923;--account-panel:#182330;--account-raised:#1d2a38;--account-border:#2b3948;--account-text:#edf1f5;--account-muted:#95a3b3;--account-orange:#f07836;--account-soft-orange:#f078361a;min-height:100vh;background:radial-gradient(ellipse at 8% 0%,#1d2c3b 0,transparent 42%),var(--account-bg);color:var(--account-text)}
 body:not(.dark) .account-shell{--account-bg:#f2f4f6;--account-panel:#fff;--account-raised:#f5f7f9;--account-border:#dfe5eb;--account-text:#182536;--account-muted:#748294;--account-soft-orange:#f0783612;background:radial-gradient(ellipse at 8% 0%,#fff 0,transparent 42%),var(--account-bg)}
 .account-header{height:76px;padding:0 max(4vw,24px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--account-border);background:color-mix(in srgb,var(--account-bg) 88%,transparent);backdrop-filter:blur(14px)}

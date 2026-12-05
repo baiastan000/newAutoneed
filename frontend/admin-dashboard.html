@@ -131,6 +131,7 @@
     }
   </style>
   <link rel="stylesheet" href="/marketplace-theme.css">
+  <link rel="stylesheet" href="/admin-security.css">
   <script src="/glass-select.js" defer></script>
   <script>
     // Кирүү текшерүүсү — сессия жок болсо login'ге кайтарат
@@ -293,6 +294,28 @@
         <div class="adm-settings-grid">
           <section class="adm-settings-card"><h3>Внешний вид</h3><p>Тема и язык сохраняются в этом браузере и используются магазином.</p><div class="adm-label"><span>Тема</span><select id="settingsTheme" aria-label="Тема"><option value="light">Светлая</option><option value="dark">Тёмная</option></select></div><div class="adm-label" style="margin-top:12px"><span>Язык</span><select id="settingsLanguage" aria-label="Язык"><option value="ru">Русский</option><option value="ky">Кыргызча</option><option value="en">English</option></select></div></section>
           <section class="adm-settings-card"><h3>Каталог</h3><p id="settingsCatalogSummary"></p><button class="adm-submit-btn" type="button" id="exportProductsBtn">Скачать товары CSV</button></section>
+          <section class="adm-settings-card adm-security-section" aria-labelledby="adminSecurityTitle">
+            <h3 id="adminSecurityTitle">Безопасность и профиль</h3>
+            <p id="adminSecurityDescription">Изменение email и пароля администратора.</p>
+            <div class="adm-security-grid">
+              <form class="adm-security-form" id="adminEmailForm">
+                <h4 id="adminEmailTitle">Изменить email</h4>
+                <p id="adminEmailDescription">Введите текущий пароль, чтобы подтвердить изменение.</p>
+                <label class="adm-label"><span id="adminCurrentEmailLabel">Текущий email</span><input id="adminCurrentEmail" name="currentEmail" type="email" autocomplete="email" disabled></label>
+                <label class="adm-label"><span id="adminNewEmailLabel">Новый email</span><input name="newEmail" type="email" autocomplete="email" maxlength="254" required></label>
+                <label class="adm-label"><span id="adminEmailCurrentPasswordLabel">Текущий пароль</span><input name="currentPassword" type="password" autocomplete="current-password" required></label>
+                <button class="adm-submit-btn adm-security-submit" id="adminSaveEmail" type="submit">Сохранить email</button>
+              </form>
+              <form class="adm-security-form" id="adminPasswordForm">
+                <h4 id="adminPasswordTitle">Изменить пароль</h4>
+                <p id="adminPasswordDescription">Новый пароль должен содержать не менее 8 символов.</p>
+                <label class="adm-label"><span id="adminPasswordCurrentLabel">Текущий пароль</span><input name="currentPassword" type="password" autocomplete="current-password" required></label>
+                <label class="adm-label"><span id="adminNewPasswordLabel">Новый пароль</span><span class="adm-password-wrap"><input id="adminNewPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><button class="adm-password-toggle" type="button" data-target="adminNewPassword">Показать</button></span></label>
+                <label class="adm-label"><span id="adminConfirmPasswordLabel">Подтвердите новый пароль</span><input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+                <button class="adm-submit-btn adm-security-submit" id="adminUpdatePassword" type="submit">Обновить пароль</button>
+              </form>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -300,6 +323,7 @@
   </div><!-- /adm-body -->
 
   <script src="/admin-i18n.js"></script>
+  <script src="/admin-security.js"></script>
   <script>
     const AUTH_KEY = "autoneed-admin-auth";
     const configuredApiBase = document.querySelector('meta[name="api-base"]')?.content || "";
@@ -325,19 +349,22 @@
       set("#page-dashboard .adm-chart-card:last-child h3",t.productTypes);set("#page-dashboard .adm-chart-card:last-child p",t.byCategory);set("#page-dashboard .adm-card h3",t.recentProducts);
       set("#page-products .adm-page-heading h1",t.products);set("#page-products .adm-page-heading p",t.productManage);set("#formTitle",t.newProduct);
       set("#page-orders .adm-page-heading h1",t.orders);set("#page-bookings .adm-page-heading h1",t.bookings);
-      document.getElementById("themeBtn").setAttribute("aria-label",t.theme);window.AdminI18n?.apply(selected);renderDashboard();
+      document.getElementById("themeBtn").setAttribute("aria-label",t.theme);window.AdminI18n?.apply(selected);window.AdminSecurity?.applyLanguage(selected);renderDashboard();
     }
 
     // ── Theme ──
     const themeBtn = document.getElementById("themeBtn");
     const isDark = () => document.body.classList.contains("dark");
     function syncTheme() { themeBtn.textContent = isDark() ? "☀" : "☾"; }
-    syncTheme();
-    themeBtn.addEventListener("click", () => {
-      document.body.classList.toggle("dark");
-      localStorage.setItem("autoneed-theme", isDark() ? "dark" : "light");
+    function setAdminTheme(theme) {
+      const dark = theme === "dark";
+      document.body.classList.toggle("dark", dark);
+      document.documentElement.classList.toggle("dark-preload", dark);
+      localStorage.setItem("autoneed-theme", dark ? "dark" : "light");
       syncTheme();
-    });
+    }
+    setAdminTheme(localStorage.getItem("autoneed-theme") === "dark" ? "dark" : "light");
+    themeBtn.addEventListener("click", () => setAdminTheme(isDark() ? "light" : "dark"));
     document.getElementById("adminLanguage").addEventListener("change",e=>applyAdminLanguage(e.target.value));
 
     // ── Logout ──
@@ -540,8 +567,9 @@
     }
     function renderSettings(){
       document.getElementById("settingsTheme").value=localStorage.getItem("autoneed-theme")||"light";document.getElementById("settingsLanguage").value=localStorage.getItem("autoneed-language")||"ru";document.getElementById("settingsCatalogSummary").textContent=`В каталоге ${BASE.length+adminProducts.length} товаров, из них добавлено администратором: ${adminProducts.length}.`;
+      window.AdminSecurity?.load();
     }
-    document.getElementById("settingsTheme").addEventListener("change",e=>{document.body.classList.toggle("dark",e.target.value==="dark");localStorage.setItem("autoneed-theme",e.target.value);syncTheme();});
+    document.getElementById("settingsTheme").addEventListener("change",e=>setAdminTheme(e.target.value));
     document.getElementById("settingsLanguage").addEventListener("change",e=>{applyAdminLanguage(e.target.value);});
     document.getElementById("exportProductsBtn").addEventListener("click",()=>{const rows=[["Название","Артикул","Категория","Цена","Совместимость"],...([...BASE,...adminProducts].map(p=>[p.name,p.sku,categoryNames[p.category]||p.category,p.price,p.compatibility||""]))];const csv="\uFEFF"+rows.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(";")).join("\r\n");const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));link.download="autoneed-products.csv";link.click();URL.revokeObjectURL(link.href);});
   </script>
