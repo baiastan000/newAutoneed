@@ -22,7 +22,7 @@ Connection string'ди же башка сырларды репозиторийг
 
 ## Auto Need AI жардамчысы
 
-Google AI Studio'до API key түзүп, аны `backend/.env` файлына `GEMINI_API_KEY` катары кошуңуз. Production'до ошол ачкычты backend хосттун environment variables бөлүмүнө кошуңуз. Ачкычты frontend же Vercel'деги `VITE_` өзгөрмөлөрүнө кошпоңуз.
+Google AI Studio'до API key түзүп, аны backend'дин `AI_API_KEY` environment variable'ына кошуңуз. Google Gemini OpenAI-compatible endpoint'ин (`AI_API_URL`) жана моделди (`AI_MODEL`) да колдоно аласыз. Эски конфигурация үчүн `GEMINI_API_KEY`/`GEMINI_MODEL` дагы колдоого алынат. `.env` маанилерин өзгөрткөндөн кийин backend'ди кайра иштетиңиз; production'до аларды backend хосттун environment variables бөлүмүнө кошуңуз. Ачкычты frontend же Vercel'деги `VITE_` өзгөрмөлөрүнө кошпоңуз.
 
 Чат `/api/ai/chat` endpoint'и аркылуу иштейт. Суроо жана акыркы 10га чейинки сүйлөшүү билдирүүсү Gemini'ге жөнөтүлөт; system instruction жардамчыны Auto Need темасы жана кыргыз тили менен чектейт. Күндүк 50 суроо чеги браузердин `localStorage` сактагычында эсептелет жана күн алмашканда жаңыланат. Бул браузер деңгээлиндеги чектөө; сактагычты тазалоо эсептегичти кайра баштайт.
 

@@ -15,7 +15,13 @@ dotenv.config({ path: resolve(backendDir, ".env") });
 
 const app  = express();
 const PORT = process.env.PORT || 3001;
-const GEMINI_MODEL = String(process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+const AI_API_KEY = String(process.env.AI_API_KEY || "").trim()
+  || String(process.env.GEMINI_API_KEY || "").trim();
+const AI_API_URL = String(process.env.AI_API_URL || "").trim();
+const AI_MODEL = String(process.env.AI_MODEL || "").trim()
+  || String(process.env.GEMINI_MODEL || "").trim()
+  || "gemini-2.5-flash";
+const USE_OPENAI_COMPATIBLE_AI_API = Boolean(AI_API_URL || String(process.env.AI_API_KEY || "").trim());
 const AI_SYSTEM_INSTRUCTION = `Сен Auto Need интернет-дүкөнүнүн расмий жасалма интеллект жардамчысысың.
 Колдонуучу кайсы тилде жазбасын, ага жалаң кыргыз тилинде жооп бер.
 Сылык, так жана мүмкүн болушунча кыска жооп бер.
@@ -168,8 +174,7 @@ app.post("/api/orders", async (req, res) => {
 });
 
 app.post("/api/ai/chat", async (req, res) => {
-  const apiKey = String(process.env.GEMINI_API_KEY || "").trim();
-  if (!apiKey) {
+  if (!AI_API_KEY) {
     return res.status(503).json({ ok: false, error: "AI_NOT_CONFIGURED" });
   }
 
@@ -184,12 +189,14 @@ app.post("/api/ai/chat", async (req, res) => {
   }
 
   const contents = [];
+  const history = [];
   for (const item of rawHistory) {
     const role = item?.role;
     const text = String(item?.content || "").trim();
     if (!["user", "assistant"].includes(role) || !text || text.length > 1000) {
       return res.status(400).json({ ok: false, error: "INVALID_HISTORY" });
     }
+    history.push({ role, text });
     contents.push({
       role: role === "assistant" ? "model" : "user",
       parts: [{ text }],
@@ -198,25 +205,38 @@ app.post("/api/ai/chat", async (req, res) => {
   contents.push({ role: "user", parts: [{ text: message }] });
 
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({
+    const compatibleApi = USE_OPENAI_COMPATIBLE_AI_API;
+    const endpoint = compatibleApi
+      ? AI_API_URL || "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+      : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(AI_MODEL)}:generateContent`;
+    const headers = compatibleApi
+      ? { "Content-Type": "application/json", Authorization: `Bearer ${AI_API_KEY}` }
+      : { "Content-Type": "application/json", "x-goog-api-key": AI_API_KEY };
+    const body = compatibleApi
+      ? {
+          model: AI_MODEL,
+          messages: [
+            { role: "system", content: AI_SYSTEM_INSTRUCTION },
+            ...history.map(({ role, text }) => ({ role, content: text })),
+            { role: "user", content: message },
+          ],
+          temperature: 0.3,
+          max_tokens: 256,
+        }
+      : {
           systemInstruction: { parts: [{ text: AI_SYSTEM_INSTRUCTION }] },
           contents,
           generationConfig: { temperature: 0.3, maxOutputTokens: 256 },
-        }),
-        signal: AbortSignal.timeout(20_000),
-      },
-    );
+        };
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(20_000),
+    });
     const result = await response.json().catch(() => null);
     if (!response.ok) {
-      console.error("[AI] Gemini request failed:", response.status, result?.error?.status || "UNKNOWN");
+      console.error("[AI] Provider request failed:", response.status, result?.error?.status || "UNKNOWN");
       const providerStatus = String(result?.error?.status || "");
       const providerMessage = String(result?.error?.message || "");
       const errorCode = response.status === 401
@@ -233,10 +253,17 @@ app.post("/api/ai/chat", async (req, res) => {
       return res.status(502).json({ ok: false, error: errorCode });
     }
 
-    const answer = result?.candidates?.[0]?.content?.parts
-      ?.map((part) => typeof part.text === "string" ? part.text : "")
-      .join("")
-      .trim();
+    const compatibleContent = result?.choices?.[0]?.message?.content;
+    const answer = compatibleApi
+      ? (typeof compatibleContent === "string"
+          ? compatibleContent
+          : Array.isArray(compatibleContent)
+            ? compatibleContent.map((part) => typeof part?.text === "string" ? part.text : "").join("")
+            : "").trim()
+      : result?.candidates?.[0]?.content?.parts
+          ?.map((part) => typeof part.text === "string" ? part.text : "")
+          .join("")
+          .trim();
     if (!answer) {
       console.error("[AI] Gemini returned no text response.");
       return res.status(502).json({ ok: false, error: "AI_EMPTY_RESPONSE" });
@@ -245,7 +272,7 @@ app.post("/api/ai/chat", async (req, res) => {
     res.json({ ok: true, reply: answer });
   } catch (error) {
     const timedOut = error.name === "AbortError" || error.name === "TimeoutError";
-    console.error("[AI] Gemini request failed:", timedOut ? "TIMEOUT" : error.code || error.name);
+    console.error("[AI] Provider request failed:", timedOut ? "TIMEOUT" : error.code || error.name);
     res.status(timedOut ? 504 : 502).json({
       ok: false,
       error: timedOut ? "AI_TIMEOUT" : "AI_SERVICE_UNAVAILABLE",
